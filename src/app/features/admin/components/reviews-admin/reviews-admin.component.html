@@ -1,0 +1,78 @@
+<div class="reviews-admin-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>rate_review</mat-icon>
+        Модерация отзывов о платформе
+      </mat-card-title>
+      <mat-card-subtitle>
+        Отзывы ожидают проверки
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="table-container" *ngIf="!isLoading; else loading">
+        <table mat-table [dataSource]="dataSource" class="reviews-table">
+          <ng-container matColumnDef="author">
+            <th mat-header-cell *matHeaderCellDef>Автор</th>
+            <td mat-cell *matCellDef="let review">
+              <div class="user-cell">
+                <mat-icon>account_circle</mat-icon>
+                <span>{{ review.authorLogin }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="rating">
+            <th mat-header-cell *matHeaderCellDef>Оценка</th>
+            <td mat-cell *matCellDef="let review">
+              <app-rating-display [rating]="review.grade" [showCount]="false" size="small"></app-rating-display>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="comment">
+            <th mat-header-cell *matHeaderCellDef>Отзыв</th>
+            <td mat-cell *matCellDef="let review">
+              <div class="comment-cell">
+                {{ review.comment | slice:0:100 }}{{ review.comment.length > 100 ? '...' : '' }}
+              </div>
+              <div *ngIf="review.pros" class="pros">{{ review.pros | slice:0:50 }}</div>
+              <div *ngIf="review.cons" class="cons">{{ review.cons | slice:0:50 }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>Дата</th>
+            <td mat-cell *matCellDef="let review">
+              {{ review.createdAt | date:'dd.MM.yyyy' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Действия</th>
+            <td mat-cell *matCellDef="let review">
+              <button mat-raised-button color="primary" (click)="approveReview(review)" matTooltip="Одобрить">
+                <mat-icon>check</mat-icon>
+                Одобрить
+              </button>
+              <button mat-raised-button color="warn" (click)="rejectReview(review)" matTooltip="Отклонить">
+                <mat-icon>close</mat-icon>
+                Отклонить
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <ng-template #loading>
+        <div class="loading-spinner">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Загрузка отзывов...</p>
+        </div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+</div>

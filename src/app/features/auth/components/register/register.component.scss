@@ -1,0 +1,265 @@
+$primary-gradient: linear-gradient(135deg, #c49cb0 0%, #7a9c7e 100%);
+$error-color: #c97a7a;
+$error-bg: #fce8e8;
+$error-border: #f5cdcd;
+$text-primary: #2c3e2f;
+$text-secondary: #5a6b5c;
+$border-color: #d4e0d6;
+$input-focus: #8ab88e;
+
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #e0bacd 0%, #bae0be 100%);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+    animation: rotate 20s linear infinite;
+  }
+}
+
+.register-card {
+  max-width: 450px;
+  width: 100%;
+  padding: 24px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 20px 40px rgba(74, 107, 78, 0.15);
+  position: relative;
+  z-index: 1;
+  animation: fadeInUp 0.5s ease-out;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 50px rgba(74, 107, 78, 0.2);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: $primary-gradient;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+mat-card-header {
+  margin-bottom: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+mat-card-title h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  background: $primary-gradient;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.5px;
+}
+
+mat-card-subtitle {
+  font-size: 14px;
+  color: $text-secondary;
+  margin-top: 8px;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 16px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+
+  &:not([disabled]) {
+    background: $primary-gradient;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(122, 156, 126, 0.4);
+    }
+  }
+
+  &[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid $border-color;
+
+  span {
+    color: $text-secondary;
+    margin-right: 8px;
+    font-size: 14px;
+  }
+
+  a {
+    color: #7a9c7e;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: #4a6b4e;
+    }
+  }
+}
+
+.error-message {
+  background-color: $error-bg;
+  border: 1px solid $error-border;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: $error-color;
+  font-size: 14px;
+  animation: shake 0.5s ease-in-out;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+
+::ng-deep {
+  .mat-mdc-form-field.mat-focused {
+    .mat-mdc-form-field-label {
+      color: #7a9c7e;
+    }
+
+    .mat-mdc-form-field-outline {
+      color: #7a9c7e;
+    }
+  }
+
+  .mat-mdc-raised-button.mat-primary {
+    background: $primary-gradient;
+  }
+}
+
+@media (max-width: 768px) {
+  .register-card {
+    max-width: 95%;
+    padding: 16px;
+  }
+
+  mat-card-title h1 {
+    font-size: 28px;
+  }
+
+  .submit-button {
+    padding: 10px;
+    font-size: 14px;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+  20%, 40%, 60%, 80% { transform: translateX(3px); }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ng-valid[required] {
+  border-left: 3px solid #7a9c7e;
+}
+
+.ng-invalid:not(form) {
+  border-left: 3px solid $error-color;
+}
+// Добавьте эти стили в конец файла register.component.scss
+
+.suffix-icons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  .person-icon {
+    color: #7a9c7e;
+  }
+
+  .info-icon {
+    cursor: help;
+    color: #7a9c7e;
+    font-size: 18px;
+
+    &:hover {
+      color: #4a6b4e;
+    }
+  }
+}
+
+.info-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 20px;
+  padding: 8px 12px;
+  background: #e8f5e9;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #2e7d32;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #4caf50;
+  }
+
+  strong {
+    color: #1b5e20;
+  }
+}

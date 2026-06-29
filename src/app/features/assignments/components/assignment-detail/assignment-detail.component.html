@@ -1,0 +1,315 @@
+<div class="assignment-detail-container" *ngIf="!isLoading; else loading">
+  <button mat-icon-button class="back-btn" routerLink="/assignments">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+
+  <mat-card *ngIf="assignment">
+    <mat-card-header>
+      <mat-card-title class="assignment-title-wrapper">
+        <h2
+          class="assignment-title"
+          [matTooltip]="assignment.title.length > 50 ? assignment.title : ''"
+          matTooltipPosition="above">
+          {{ getShortTitle(assignment.title, 50) }}
+        </h2>
+      </mat-card-title>
+      <mat-card-subtitle>
+        Создано: {{ assignment.customerLogin }} • {{ assignment.createdAt | date:'dd.MM.yyyy' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="info-grid">
+        <div class="info-item">
+          <mat-icon>paid</mat-icon>
+          <div>
+            <span class="label">Бюджет</span>
+            <span class="value">{{ assignment.budget }} $</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <mat-icon>event</mat-icon>
+          <div>
+            <span class="label">Дедлайн</span>
+            <span class="value" [class.expired]="isExpired()">{{ assignment.deadline | date:'dd.MM.yyyy' }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <mat-icon>assignment_turned_in</mat-icon>
+          <div>
+            <span class="label">Статус</span>
+            <mat-chip [color]="getDisplayStatusColor()" selected>
+              <mat-icon>{{ getDisplayStatusIcon() }}</mat-icon>
+              {{ getDisplayStatus() }}
+            </mat-chip>
+          </div>
+        </div>
+
+        <div class="info-item" *ngIf="shouldShowResponses()">
+          <mat-icon>people</mat-icon>
+          <div>
+            <span class="label">Откликов</span>
+            <span class="value">{{ assignment.responsesCount }}</span>
+          </div>
+        </div>
+
+        <div class="info-item" *ngIf="isExecutorAssigned() && assignment.status !== 'Open'">
+          <mat-icon>person</mat-icon>
+          <div>
+            <span class="label">Исполнитель</span>
+            <span class="value">{{ getCurrentExecutorInfo() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="description-section">
+        <h3>
+          <mat-icon>description</mat-icon>
+          Описание
+        </h3>
+        <div class="description-content">
+          <p>{{ assignment.description }}</p>
+        </div>
+      </div>
+
+      <div class="skills-section" *ngIf="assignment.requiredSkills?.length">
+        <h3>
+          <mat-icon>psychology</mat-icon>
+          Требуемые навыки
+        </h3>
+        <div class="skills-list">
+          <mat-chip *ngFor="let skill of assignment.requiredSkills">{{ skill }}</mat-chip>
+        </div>
+      </div>
+
+      <div class="hashtags-section" *ngIf="assignment.hashtagNames?.length">
+        <h3>
+          <mat-icon>local_offer</mat-icon>
+          Темы
+        </h3>
+        <div class="hashtags-list">
+          <mat-chip *ngFor="let tag of assignment.hashtagNames">#{{ tag }}</mat-chip>
+        </div>
+      </div>
+
+      <div class="status-management-section" *ngIf="canChangeStatus()">
+        <mat-divider></mat-divider>
+        <div class="status-card">
+          <h3>
+            <mat-icon>timeline</mat-icon>
+            Управление статусом задания
+          </h3>
+          <div class="current-status">
+            <span class="status-label">Текущий статус:</span>
+            <mat-chip [color]="getWorkerStatusColor(getCurrentWorkerStatus())" selected class="current-status-chip">
+              <mat-icon>{{ getWorkerStatusIcon(getCurrentWorkerStatus()) }}</mat-icon>
+              {{ getWorkerStatusText(getCurrentWorkerStatus()) }}
+            </mat-chip>
+          </div>
+          <div class="status-buttons">
+            <button *ngFor="let option of statusOptions"
+                    mat-raised-button
+                    [color]="option.color"
+                    (click)="openStatusDialogWithPreset(option.value)"
+                    class="status-button">
+              <mat-icon>{{ option.icon }}</mat-icon>
+              {{ option.label }}
+            </button>
+          </div>
+
+          <div *ngIf="statusHistory.length > 0" class="status-history">
+            <h4>
+              <mat-icon>history</mat-icon>
+              История изменений
+            </h4>
+            <div *ngFor="let history of statusHistory" class="history-item">
+              <div class="history-header">
+                <mat-icon>schedule</mat-icon>
+                <span class="history-status">{{ history.oldStatus }} → {{ history.newStatus }}</span>
+                <span class="history-date">{{ history.changedAt | date:'dd.MM.yyyy HH:mm' }}</span>
+              </div>
+              <div *ngIf="history.comment" class="history-comment">
+                <mat-icon>comment</mat-icon>
+                {{ history.comment }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions" *ngIf="canRespond()">
+        <button mat-raised-button color="primary" (click)="respondToAssignment()">
+          <mat-icon>message</mat-icon> Откликнуться
+        </button>
+      </div>
+
+      <div class="actions" *ngIf="canManageAssignment() && assignment.status === 'InProgress' && !canChangeStatus()">
+        <button mat-raised-button color="accent" (click)="completeAssignment()">
+          <mat-icon>check_circle</mat-icon> Завершить задание
+        </button>
+      </div>
+
+      <div class="actions" *ngIf="isCustomer() && assignment.status === 'Open'">
+        <button mat-raised-button color="warn" (click)="cancelAssignment()">
+          <mat-icon>cancel</mat-icon> Отменить задание
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card *ngIf="assignment?.status === 'Completed'">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>rate_review</mat-icon>
+        Отзывы о работе
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div *ngIf="assignmentReview?.canReview && !hasUserReviewed()" class="review-form-section">
+        <h3>Оставить отзыв</h3>
+        <app-review-form (submit)="submitReview($event)" submitLabel="Отправить отзыв"></app-review-form>
+      </div>
+      <div *ngIf="assignmentReview?.authorReview || assignmentReview?.executorReview">
+        <div *ngIf="assignmentReview?.authorReview" class="existing-review">
+          <h4>Отзыв заказчика</h4>
+          <app-reviews-list [assignmentId]="assignment!.id"></app-reviews-list>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card *ngIf="recruitmentData" class="recruitment-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>people</mat-icon>
+        Управление наймом
+      </mat-card-title>
+      <mat-card-subtitle>
+        Исполнители, которые готовы выполнить задание
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="available-executors-container">
+        <div class="executors-header">
+          <mat-icon>engineering</mat-icon>
+          <span>Доступные исполнители ({{ recruitmentData.availableExecutors?.length || 0 }})</span>
+        </div>
+
+        <div *ngFor="let executor of recruitmentData.availableExecutors"
+             class="executor-card"
+             [class.selected-executor]="recruitmentData.selectedExecutorId === executor.id">
+          <div class="executor-info">
+            <span class="executor-login">{{ executor.login }}</span>
+            <div class="executor-stats">
+              <span class="executor-rating">
+                <mat-icon>star</mat-icon>
+                {{ executor.rating }}
+              </span>
+              <span class="executor-tasks">
+                <mat-icon>assignment</mat-icon>
+                {{ executor.completedTasksCount }}
+              </span>
+            </div>
+            <div *ngIf="executor.skills && executor.skills.length" class="executor-skills">
+              <strong>Навыки:</strong> {{ executor.skills.join(', ') }}
+            </div>
+          </div>
+          <button mat-raised-button
+                  [color]="recruitmentData.selectedExecutorId === executor.id ? 'accent' : 'primary'"
+                  (click)="selectExecutor(executor.id)"
+                  [disabled]="recruitmentData.selectedExecutorId !== null && recruitmentData.selectedExecutorId !== executor.id">
+            <mat-icon>{{ recruitmentData.selectedExecutorId === executor.id ? 'check_circle' : 'person_add' }}</mat-icon>
+            {{ recruitmentData.selectedExecutorId === executor.id ? 'Выбран' : 'Выбрать исполнителя' }}
+          </button>
+        </div>
+
+        <div *ngIf="!recruitmentData.availableExecutors?.length" class="no-executors">
+          <mat-icon>people_outline</mat-icon>
+          <span>Нет доступных исполнителей</span>
+        </div>
+      </div>
+
+      <div *ngIf="recruitmentData.selectedExecutorId" class="confirm-selection">
+        <mat-divider></mat-divider>
+        <div class="selected-executor-info">
+          <mat-icon>how_to_reg</mat-icon>
+          <span>Выбран исполнитель: <strong>{{ getSelectedExecutorName() }}</strong></span>
+        </div>
+        <div class="confirm-actions">
+          <button mat-raised-button color="accent" (click)="confirmExecutor()" [disabled]="isConfirming">
+            <mat-icon>check_circle</mat-icon>
+            {{ isConfirming ? 'Подтверждение...' : 'Подтвердить и начать задание' }}
+          </button>
+          <button mat-stroked-button color="warn" (click)="cancelExecutorSelection()" [disabled]="isConfirming">
+            <mat-icon>cancel</mat-icon>
+            Отменить выбор
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!recruitmentData.isStopRequested" class="recruitment-actions">
+        <mat-divider></mat-divider>
+        <button mat-stroked-button color="warn" (click)="stopRecruitment()">
+          <mat-icon>stop</mat-icon>
+          Остановить набор
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Диалог смены статуса -->
+<div class="status-dialog-overlay" *ngIf="showStatusDialog" (click)="closeStatusDialog()">
+  <mat-card class="status-dialog" (click)="$event.stopPropagation()">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>update</mat-icon>
+        Изменить статус задания
+      </mat-card-title>
+      <button mat-icon-button class="close-btn" (click)="closeStatusDialog()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="status-options">
+        <div *ngFor="let option of statusOptions"
+             class="status-option"
+             [class.selected]="selectedStatus === option.value"
+             (click)="selectedStatus = option.value">
+          <mat-icon [color]="option.color">{{ option.icon }}</mat-icon>
+          <div class="status-option-info">
+            <div class="status-option-title">{{ option.label }}</div>
+            <div class="status-option-description">{{ option.description }}</div>
+          </div>
+          <mat-icon *ngIf="selectedStatus === option.value" class="check-icon">check_circle</mat-icon>
+        </div>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width" *ngIf="selectedStatus === WorkerStatus.ChangesRequested || selectedStatus === WorkerStatus.OnReview">
+        <mat-label>Комментарий</mat-label>
+        <textarea matInput rows="3" [(ngModel)]="statusComment"
+                  placeholder="Опишите, что нужно исправить или что уже готово..."></textarea>
+        <mat-hint>Комментарий поможет заказчику понять текущее состояние</mat-hint>
+      </mat-form-field>
+
+      <div class="dialog-actions">
+        <button mat-button (click)="closeStatusDialog()">Отмена</button>
+        <button mat-raised-button
+                color="primary"
+                (click)="updateStatus()"
+                [disabled]="selectedStatus === null || isUpdatingStatus">
+          <mat-spinner diameter="20" *ngIf="isUpdatingStatus"></mat-spinner>
+          <span *ngIf="!isUpdatingStatus">Подтвердить</span>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<ng-template #loading>
+  <div class="loading-spinner"><mat-spinner diameter="50"></mat-spinner><p>Загрузка задания...</p></div>
+</ng-template>

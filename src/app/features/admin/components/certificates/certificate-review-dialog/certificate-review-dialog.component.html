@@ -1,0 +1,131 @@
+<div class="review-dialog">
+  <h2 mat-dialog-title>
+    <mat-icon>verified</mat-icon>
+    Проверка сертификата
+  </h2>
+
+  <mat-dialog-content>
+    <!-- Информация о пользователе -->
+    <div class="user-info">
+      <mat-icon>account_circle</mat-icon>
+      <div>
+        <strong>Пользователь:</strong> {{ data.userLogin }}
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Информация о сертификате -->
+    <div class="certificate-info">
+      <h3>
+        <mat-icon>info</mat-icon>
+        Информация о сертификате
+      </h3>
+
+      <div class="info-row">
+        <span class="label">Название:</span>
+        <span class="value">{{ data.certificate.title }}</span>
+      </div>
+
+      <div class="info-row" *ngIf="data.certificate.issuer">
+        <span class="label">Выдан:</span>
+        <span class="value">{{ data.certificate.issuer }}</span>
+      </div>
+
+      <div class="info-row" *ngIf="data.certificate.issueDate">
+        <span class="label">Дата получения:</span>
+        <span class="value">{{ data.certificate.issueDate | date:'dd.MM.yyyy' }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="label">Дата подачи:</span>
+        <span class="value">{{ data.certificate.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Предпросмотр файла -->
+    <div class="file-preview">
+      <h3>
+        <mat-icon>attach_file</mat-icon>
+        Файл сертификата
+      </h3>
+
+      <div *ngIf="isImageFile(data.certificate.fileUrl); else pdfPreview" class="image-preview">
+        <img [src]="data.certificate.fileUrl" [alt]="data.certificate.title">
+      </div>
+
+      <ng-template #pdfPreview>
+        <div class="pdf-preview">
+          <mat-icon class="pdf-icon">picture_as_pdf</mat-icon>
+          <p>PDF документ</p>
+        </div>
+      </ng-template>
+
+      <div class="preview-actions">
+        <a mat-stroked-button [href]="data.certificate.fileUrl" target="_blank">
+          <mat-icon>open_in_new</mat-icon>
+          Открыть в новой вкладке
+        </a>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Ссылка для проверки -->
+    <div *ngIf="data.certificate.credentialUrl" class="credential-check">
+      <h3>
+        <mat-icon>link</mat-icon>
+        Проверка подлинности
+      </h3>
+      <a mat-stroked-button [href]="data.certificate.credentialUrl" target="_blank">
+        <mat-icon>verified</mat-icon>
+        Перейти на сайт проверки
+      </a>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Форма решения -->
+    <div class="decision-form">
+      <h3>
+        <mat-icon>decision</mat-icon>
+        Решение
+      </h3>
+
+      <form [formGroup]="form">
+        <div class="decision-buttons">
+          <button mat-raised-button color="primary" type="button" (click)="approve()" class="approve-btn">
+            <mat-icon>check</mat-icon>
+            Одобрить сертификат
+          </button>
+
+          <button mat-raised-button color="warn" type="button" (click)="showRejectForm = true" class="reject-btn" *ngIf="!showRejectForm">
+            <mat-icon>close</mat-icon>
+            Отклонить
+          </button>
+        </div>
+
+        <!-- Форма отклонения -->
+        <div *ngIf="showRejectForm" class="reject-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Причина отклонения *</mat-label>
+            <textarea matInput formControlName="rejectionReason" rows="4"
+                      placeholder="Укажите причину отклонения сертификата"></textarea>
+            <mat-error *ngIf="form.get('rejectionReason')?.hasError('required')">
+              Укажите причину отклонения
+            </mat-error>
+          </mat-form-field>
+
+          <div class="reject-actions">
+            <button mat-button type="button" (click)="cancelReject()">Отмена</button>
+            <button mat-raised-button color="warn" type="button" (click)="reject()" [disabled]="form.invalid">
+              Подтвердить отклонение
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </mat-dialog-content>
+</div>

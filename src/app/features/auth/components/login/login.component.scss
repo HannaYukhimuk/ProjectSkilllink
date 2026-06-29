@@ -1,0 +1,150 @@
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #f0b6e0 0%, #b6f0bc 100%);
+  padding: 20px;
+}
+
+.login-card {
+  max-width: 400px;
+  width: 100%;
+  padding: 20px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 32px rgba(74, 107, 78, 0.15);
+  animation: fadeInUp 0.5s ease-out;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #c49cb0, #7a9c7e);
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+mat-card-header {
+  margin-bottom: 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+mat-card-title h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #2c3e2f;
+}
+
+mat-card-subtitle {
+  font-size: 14px;
+  color: #5a6b5c;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  margin-top: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: linear-gradient(135deg, #7a9c7e 0%, #5c7c60 100%) !important;
+
+  &:not([disabled]):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(122, 156, 126, 0.3);
+  }
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #d4e0d6;
+
+  span {
+    color: #5a6b5c;
+    margin-right: 8px;
+  }
+
+  a {
+    color: #7a9c7e;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      color: #4a6b4e;
+      text-decoration: underline;
+    }
+  }
+}
+
+.error-message {
+  background-color: #fce8e8;
+  border: 1px solid #f5cdcd;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c97a7a;
+  font-size: 14px;
+  animation: shake 0.5s ease-in-out;
+}
+
+::ng-deep {
+  .mat-mdc-form-field.mat-focused .mat-mdc-form-field-label {
+    color: #7a9c7e;
+  }
+
+  .mat-mdc-raised-button.mat-primary {
+    background: linear-gradient(135deg, #7a9c7e 0%, #5c7c60 100%);
+
+    &:hover {
+      background: linear-gradient(135deg, #6b8c6f 0%, #4a6b4e 100%);
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .login-card {
+    max-width: 90%;
+    padding: 16px;
+  }
+
+  mat-card-title h1 {
+    font-size: 24px;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+  20%, 40%, 60%, 80% { transform: translateX(2px); }
+}

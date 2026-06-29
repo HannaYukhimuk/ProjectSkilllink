@@ -1,0 +1,64 @@
+<div class="current-assignments-container">
+  <div class="page-header">
+    <h1>
+      <mat-icon>play_circle</mat-icon>
+      {{ 'current_assignments.title' | translate }}
+    </h1>
+    <p class="subtitle">{{ 'current_assignments.subtitle' | translate }}</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && assignments.length === 0" class="empty-state">
+    <mat-icon>work_off</mat-icon>
+    <h2>{{ 'current_assignments.no_active' | translate }}</h2>
+    <p>{{ 'current_assignments.no_active_desc' | translate }}</p>
+    <button mat-raised-button color="primary" routerLink="/assignments">
+      <mat-icon>search</mat-icon>
+      {{ 'current_assignments.find_assignments' | translate }}
+    </button>
+  </div>
+
+  <div class="assignments-grid" *ngIf="!isLoading && assignments.length > 0">
+    <mat-card *ngFor="let assignment of assignments" class="assignment-card">
+      <mat-card-header>
+        <div class="assignment-icon">
+          <mat-icon>work</mat-icon>
+        </div>
+        <mat-card-title>{{ assignment.title }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ 'current_assignments.customer' | translate }}: {{ assignment.customerLogin }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <p class="description">{{ assignment.description | slice:0:120 }}...</p>
+
+        <div class="details">
+          <div class="detail">
+            <mat-icon>attach_money</mat-icon>
+            <span><strong>{{ assignment.budget }}</strong> ₽</span>
+          </div>
+          <div class="detail">
+            <mat-icon>event</mat-icon>
+            <span>{{ 'current_assignments.until' | translate }} {{ assignment.deadline | date:'dd.MM.yyyy' }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" [routerLink]="['/chat', assignment.id]">
+          <mat-icon>chat</mat-icon>
+          {{ 'current_assignments.chat' | translate }}
+        </button>
+        <button mat-button color="accent" [routerLink]="['/assignments', assignment.id]">
+          <mat-icon>visibility</mat-icon>
+          {{ 'current_assignments.details' | translate }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

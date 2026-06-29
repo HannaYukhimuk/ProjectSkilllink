@@ -1,0 +1,336 @@
+<div class="customer-statistics-container">
+  <!-- Состояние загрузки -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <!-- Нет доступа -->
+  <div *ngIf="!isLoading && !hasAccess" class="no-access-state">
+    <div class="premium-prompt">
+      <div class="premium-icon">
+        <mat-icon>stars</mat-icon>
+      </div>
+      <h2>{{ 'statistics.no_access_title' | translate }}</h2>
+      <p>{{ 'statistics.no_access_desc' | translate }}</p>
+      <div class="premium-features">
+        <div class="feature">
+          <mat-icon>trending_up</mat-icon>
+          <span>{{ 'statistics.feature_trends' | translate }}</span>
+        </div>
+        <div class="feature">
+          <mat-icon>psychology</mat-icon>
+          <span>{{ 'statistics.feature_skills' | translate }}</span>
+        </div>
+        <div class="feature">
+          <mat-icon>engineering</mat-icon>
+          <span>{{ 'statistics.feature_executors' | translate }}</span>
+        </div>
+        <div class="feature">
+          <mat-icon>payments</mat-icon>
+          <span>{{ 'statistics.feature_finance' | translate }}</span>
+        </div>
+      </div>
+      <button mat-raised-button color="primary" class="upgrade-btn" (click)="requestAccess()">
+        <mat-icon>lock_open</mat-icon>
+        {{ 'statistics.request_access' | translate }}
+      </button>
+      <p class="hint">{{ 'statistics.access_hint' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Статистика с реальными данными -->
+  <div *ngIf="!isLoading && hasAccess && statistics" class="statistics-content">
+    <!-- Премиум-бейдж -->
+    <div class="premium-badge">
+      <mat-icon>verified</mat-icon>
+      <span>{{ 'statistics.premium_badge' | translate }}</span>
+    </div>
+
+    <!-- Заголовок -->
+    <div class="page-header">
+      <h1>
+        <mat-icon>analytics</mat-icon>
+        {{ 'statistics.premium_title' | translate }}
+      </h1>
+      <p class="subtitle">{{ 'statistics.premium_subtitle' | translate }}</p>
+    </div>
+
+    <!-- Отладочная информация (временно, убрать после отладки) -->
+    <div *ngIf="debugMode" class="debug-info">
+      <details>
+        <summary>Debug: Данные статистики</summary>
+        <pre>{{ statistics | json }}</pre>
+      </details>
+    </div>
+
+    <!-- Ключевые метрики (KPI) -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <mat-icon>work</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ getSafeNumber(statistics.totalAssignments) }}</div>
+          <div class="stat-label">{{ 'statistics.total_assignments' | translate }}</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ getSafeNumber(statistics.completedAssignments) }}</div>
+          <div class="stat-label">{{ 'statistics.completed' | translate }}</div>
+          <div class="stat-trend success" *ngIf="getCompletionRate() > 0">
+            <mat-icon>trending_up</mat-icon>
+            <span>{{ getCompletionRate() }}% успеха</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <mat-icon>pending</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ getSafeNumber(statistics.inProgressAssignments) }}</div>
+          <div class="stat-label">{{ 'statistics.in_progress' | translate }}</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ formatCurrency(totalBudget) }}</div>
+          <div class="stat-label">{{ 'statistics.total_budget' | translate }}</div>
+          <div class="stat-trend" *ngIf="getSafeNumber(statistics.averageBudgetPerAssignment) > 0">
+            <mat-icon>receipt</mat-icon>
+            <span>{{ 'statistics.average_budget' | translate }} {{ formatCurrency(getSafeNumber(statistics.averageBudgetPerAssignment)) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вкладки с расширенной аналитикой -->
+    <mat-tab-group class="analytics-tabs" animationDuration="0ms">
+      <!-- Финансовая аналитика -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>payments</mat-icon>
+          <span>{{ 'statistics.finance' | translate }}</span>
+        </ng-template>
+        <div class="tab-content">
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <h3>{{ 'statistics.budget_analysis' | translate }}</h3>
+              <div class="budget-stats">
+                <div class="budget-item">
+                  <span class="label">{{ 'statistics.average_budget' | translate }}:</span>
+                  <span class="value">{{ formatCurrency(getSafeNumber(statistics.averageBudgetPerAssignment)) }}</span>
+                </div>
+                <div class="budget-item">
+                  <span class="label">{{ 'statistics.min_budget' | translate }}:</span>
+                  <span class="value">{{ formatCurrency(getSafeNumber(statistics.minBudget)) }}</span>
+                </div>
+                <div class="budget-item">
+                  <span class="label">{{ 'statistics.max_budget' | translate }}:</span>
+                  <span class="value">{{ formatCurrency(getSafeNumber(statistics.maxBudget)) }}</span>
+                </div>
+                <div class="budget-item total">
+                  <span class="label">{{ 'statistics.total_budget' | translate }}:</span>
+                  <span class="value">{{ formatCurrency(totalBudget) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="analytics-card">
+              <h3>{{ 'statistics.investment' | translate }}</h3>
+              <div class="executor-investment">
+                <div class="investment-item">
+                  <span class="label">{{ 'statistics.unique_executors' | translate }}:</span>
+                  <span class="value">{{ getSafeNumber(statistics.uniqueExecutorsCount) }}</span>
+                </div>
+                <div class="investment-item">
+                  <span class="label">{{ 'statistics.average_rating' | translate }}:</span>
+                  <span class="value">
+                    <mat-icon>star</mat-icon>
+                    {{ getSafeNumber(statistics.averageExecutorRating) | number:'1.1-1' }}
+                  </span>
+                </div>
+                <div class="investment-item" *ngIf="getSafeNumber(statistics.totalBudgetSpent) > 0 && getSafeNumber(statistics.uniqueExecutorsCount) > 0">
+                  <span class="label">{{ 'statistics.average_check' | translate }}:</span>
+                  <span class="value">{{ formatCurrency(getSafeNumber(statistics.totalBudgetSpent) / getSafeNumber(statistics.uniqueExecutorsCount)) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Эффективность -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>speed</mat-icon>
+          <span>{{ 'statistics.efficiency' | translate }}</span>
+        </ng-template>
+        <div class="tab-content">
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <h3>{{ 'statistics.deadlines' | translate }}</h3>
+              <div class="timeline-stats">
+                <div class="timeline-item">
+                  <span class="label">{{ 'statistics.average_time' | translate }}:</span>
+                  <span class="value">{{ getSafeNumber(statistics.averageCompletionDays) | number:'1.1-1' }} {{ 'statistics.days' | translate }}</span>
+                </div>
+                <div class="timeline-item success">
+                  <span class="label">{{ 'statistics.on_time' | translate }}:</span>
+                  <span class="value">{{ getSafeNumber(statistics.completedOnTimeCount) }}</span>
+                  <div class="progress-bar" *ngIf="getTotalCompleted() > 0">
+                    <div class="progress-fill" [style.width.%]="getOnTimePercentage()"></div>
+                  </div>
+                </div>
+                <div class="timeline-item warning">
+                  <span class="label">{{ 'statistics.late' | translate }}:</span>
+                  <span class="value">{{ getSafeNumber(statistics.completedLateCount) }}</span>
+                  <div class="progress-bar" *ngIf="getTotalCompleted() > 0">
+                    <div class="progress-fill late" [style.width.%]="getLatePercentage()"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="analytics-card">
+              <h3>{{ 'statistics.rating_system' | translate }}</h3>
+              <div class="rating-stats">
+                <div class="rating-item">
+                  <span class="label">{{ 'statistics.reviews_received' | translate }}:</span>
+                  <span class="value">{{ getSafeNumber(statistics.totalReviewsReceived) }}</span>
+                </div>
+                <div class="rating-item">
+                  <span class="label">{{ 'statistics.average_rating' | translate }}:</span>
+                  <span class="value rating">
+                    <mat-icon>star</mat-icon>
+                    {{ getSafeNumber(statistics.averageRatingReceived) | number:'1.1-1' }}
+                  </span>
+                </div>
+                <div class="rating-item">
+                  <span class="label">{{ 'statistics.reviews_given' | translate }}:</span>
+                  <span class="value">{{ getSafeNumber(statistics.totalReviewsGiven) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Месячная динамика -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>trending_up</mat-icon>
+          <span>{{ 'statistics.monthly_dynamics' | translate }}</span>
+        </ng-template>
+        <div class="tab-content">
+          <div class="monthly-stats-container">
+            <div *ngFor="let stat of statistics.monthlyStats" class="monthly-card">
+              <div class="month-header">
+                <span class="month-name">{{ stat.month }}</span>
+                <div class="month-totals">
+                  <span class="total-badge">
+                    <mat-icon>add_task</mat-icon>
+                    {{ getSafeNumber(stat.assignmentsCreated) }} {{ 'statistics.assignments' | translate }}
+                  </span>
+                </div>
+              </div>
+              <div class="month-details">
+                <div class="detail">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>{{ 'statistics.completed' | translate }}: <strong>{{ getSafeNumber(stat.assignmentsCompleted) }}</strong></span>
+                </div>
+                <div class="detail">
+                  <mat-icon>payments</mat-icon>
+                  <span>{{ 'statistics.budget' | translate }}: <strong>{{ formatCurrency(getSafeNumber(stat.budgetSpent)) }}</strong></span>
+                </div>
+              </div>
+              <mat-progress-bar
+                mode="determinate"
+                [value]="getMonthlyCompletionRate(stat.assignmentsCreated, stat.assignmentsCompleted)"
+                class="month-progress">
+              </mat-progress-bar>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Топ навыки -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>psychology</mat-icon>
+          <span>{{ 'statistics.top_skills' | translate }}</span>
+        </ng-template>
+        <div class="tab-content">
+          <div class="top-skills-container">
+            <div *ngFor="let skill of statistics.topSkills; let i = index" class="skill-card" [class.top-one]="i === 0">
+              <div class="skill-rank">#{{ i + 1 }}</div>
+              <div class="skill-info">
+                <div class="skill-name">{{ skill.skillName }}</div>
+                <div class="skill-stats">
+                  <span class="skill-count">{{ getSafeNumber(skill.usageCount) }} {{ 'statistics.assignments' | translate }}</span>
+                  <div class="skill-bar" *ngIf="getMaxSkillUsage() > 0">
+                    <div class="skill-bar-fill" [style.width.%]="getSkillPercentage(skill.usageCount)"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="!statistics.topSkills || statistics.topSkills.length === 0" class="empty-data">
+              <mat-icon>psychology</mat-icon>
+              <p>{{ 'statistics.no_skills_data' | translate }}</p>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Топ исполнители -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>engineering</mat-icon>
+          <span>{{ 'statistics.top_executors' | translate }}</span>
+        </ng-template>
+        <div class="tab-content">
+          <div class="top-executors-container">
+            <div *ngFor="let executor of statistics.topExecutors; let i = index" class="executor-card" [class.top-one]="i === 0">
+              <div class="executor-rank">
+                <mat-icon>{{ i === 0 ? 'emoji_events' : (i === 1 ? 'military_tech' : (i === 2 ? 'stars' : 'person')) }}</mat-icon>
+                <span>#{{ i + 1 }}</span>
+              </div>
+              <div class="executor-info">
+                <div class="executor-name">{{ executor.executorLogin }}</div>
+                <div class="executor-details">
+                  <span class="detail">
+                    <mat-icon>star</mat-icon>
+                    {{ getSafeNumber(executor.rating) | number:'1.1-1' }}
+                  </span>
+                  <span class="detail">
+                    <mat-icon>assignment</mat-icon>
+                    {{ getSafeNumber(executor.completedTasksCount) }} {{ 'statistics.tasks' | translate }}
+                  </span>
+                  <span class="detail highlight">
+                    <mat-icon>payments</mat-icon>
+                    {{ formatCurrency(getSafeNumber(executor.totalEarned)) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="!statistics.topExecutors || statistics.topExecutors.length === 0" class="empty-data">
+              <mat-icon>engineering</mat-icon>
+              <p>{{ 'statistics.no_executors_data' | translate }}</p>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

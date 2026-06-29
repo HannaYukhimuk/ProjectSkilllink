@@ -1,0 +1,65 @@
+.legal-container {
+  max-width: 900px;
+  margin: 80px auto 40px;
+  padding: 20px;
+}
+
+.legal-header {
+  margin-bottom: 32px;
+}
+
+.legal-header h1 {
+  font-size: 36px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.legal-header p {
+  color: #666;
+}
+
+mat-card {
+  padding: 24px;
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+section h2 {
+  font-size: 24px;
+  margin-bottom: 16px;
+  color: #2AB88F;
+}
+
+section p, section ul {
+  color: #555;
+  line-height: 1.6;
+}
+
+section ul {
+  padding-left: 24px;
+}
+
+section li {
+  margin-bottom: 8px;
+}
+
+a {
+  color: #2AB88F;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .legal-container {
+    margin-top: 70px;
+  }
+
+  .legal-header h1 {
+    font-size: 28px;
+  }
+}

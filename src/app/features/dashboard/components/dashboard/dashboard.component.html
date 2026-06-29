@@ -1,0 +1,241 @@
+<!-- Шапка дашборда -->
+<div class="dashboard-header">
+  <div class="header-content">
+    <div class="welcome-section">
+      <div class="avatar" [class.admin-avatar]="isAdmin" [class.customer-avatar]="isCustomer" [class.user-avatar]="isUser">
+        {{ getAvatarLetter() }}
+      </div>
+      <div class="welcome-text">
+        <h1>{{ 'dashboard.welcome_back' | translate }}, {{ getDisplayName() }}!</h1>
+        <p class="role-badge">
+          <mat-icon>{{ getRoleIcon() }}</mat-icon>
+          {{ getRoleName() | translate }}
+        </p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button class="logout-btn" (click)="logout()">
+        <mat-icon>exit_to_app</mat-icon>
+        {{ 'nav.logout' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-container">
+  <!-- Состояние загрузки -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <!-- Контент дашборда -->
+  <ng-container *ngIf="!isLoading">
+    <!-- Приветственная карточка -->
+    <mat-card class="welcome-card">
+      <mat-card-content>
+        <div class="welcome-card-content">
+          <div class="welcome-icon">
+            <mat-icon>celebration</mat-icon>
+          </div>
+          <div class="welcome-message">
+            <h2>{{ 'dashboard.welcome_message_title' | translate }}</h2>
+            <p>{{ 'dashboard.welcome_message' | translate }}</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Статистика (4 карточки) -->
+    <div class="stats-grid" *ngIf="!isAdmin">
+      <mat-card class="stat-card">
+        <div class="stat-icon blue">
+          <mat-icon>assignment</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ stats.openAssignments }}</h3>
+          <p>{{ 'dashboard.open_assignments' | translate }}</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon green">
+          <mat-icon>play_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ stats.inProgressAssignments }}</h3>
+          <p>{{ 'dashboard.in_progress' | translate }}</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon orange">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ stats.completedAssignments }}</h3>
+          <p>{{ 'dashboard.completed_short' | translate }}</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon purple">
+          <mat-icon>star</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ userRating }}</h3>
+          <p>{{ 'dashboard.your_rating' | translate }}</p>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Статистика для администратора -->
+    <div class="stats-grid" *ngIf="isAdmin">
+      <mat-card class="stat-card">
+        <div class="stat-icon blue">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ adminStats.totalUsers }}</h3>
+          <p>{{ 'dashboard.total_users' | translate }}</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon green">
+          <mat-icon>work</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ adminStats.totalAssignments }}</h3>
+          <p>{{ 'dashboard.total_assignments' | translate }}</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon orange">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ adminStats.completedAssignments }}</h3>
+          <p>{{ 'dashboard.completed' | translate }}</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon purple">
+          <mat-icon>pending</mat-icon>
+        </div>
+        <div class="stat-info">
+          <h3>{{ adminStats.pendingCertificates }}</h3>
+          <p>{{ 'dashboard.pending_certificates' | translate }}</p>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Быстрые действия -->
+    <mat-card class="quick-actions-card">
+      <mat-card-header>
+        <mat-icon>flash_on</mat-icon>
+        <mat-card-title>{{ 'dashboard.quick_actions' | translate }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="actions-grid">
+          <button *ngIf="isCustomer" mat-raised-button color="primary" routerLink="/assignments/create">
+            <mat-icon>add</mat-icon>
+            {{ 'dashboard.create_assignment' | translate }}
+          </button>
+          <button *ngIf="isCustomer" mat-stroked-button color="primary" routerLink="/customer/available">
+            <mat-icon>visibility</mat-icon>
+            {{ 'dashboard.my_assignments' | translate }}
+          </button>
+          <button *ngIf="isUser" mat-raised-button color="primary" routerLink="/assignments">
+            <mat-icon>search</mat-icon>
+            {{ 'dashboard.find_assignments' | translate }}
+          </button>
+          <button *ngIf="isUser" mat-stroked-button color="primary" routerLink="/user/offered">
+            <mat-icon>inbox</mat-icon>
+            {{ 'dashboard.offered_assignments' | translate }}
+          </button>
+          <button mat-stroked-button color="accent" routerLink="/profile">
+            <mat-icon>person</mat-icon>
+            {{ 'dashboard.edit_profile' | translate }}
+          </button>
+          <button mat-stroked-button color="accent" routerLink="/chat">
+            <mat-icon>chat</mat-icon>
+            {{ 'dashboard.go_to_chat' | translate }}
+          </button>
+          <button *ngIf="isAdmin" mat-raised-button color="warn" routerLink="/admin">
+            <mat-icon>admin_panel_settings</mat-icon>
+            {{ 'dashboard.admin_panel' | translate }}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Информационные блоки -->
+    <div class="info-grid">
+      <!-- О платформе -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-icon>info</mat-icon>
+          <mat-card-title>{{ 'dashboard.about_platform' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ 'dashboard.platform_desc' | translate }}</p>
+          <div class="features-list">
+            <div class="feature">
+              <mat-icon>psychology</mat-icon>
+              <span>{{ 'dashboard.feature_skills' | translate }}</span>
+            </div>
+            <div class="feature">
+              <mat-icon>verified</mat-icon>
+              <span>{{ 'dashboard.feature_certificates' | translate }}</span>
+            </div>
+            <div class="feature">
+              <mat-icon>paid</mat-icon>
+              <span>{{ 'dashboard.feature_commission' | translate }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Советы -->
+      <mat-card class="tips-card">
+        <mat-card-header>
+          <mat-icon>lightbulb</mat-icon>
+          <mat-card-title>{{ 'dashboard.tips' | translate }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="tip" *ngIf="isCustomer">
+            <mat-icon>assignment</mat-icon>
+            <div>
+              <strong>{{ 'dashboard.tip_customer_title' | translate }}</strong>
+              <p>{{ 'dashboard.tip_customer' | translate }}</p>
+            </div>
+          </div>
+          <div class="tip" *ngIf="isUser">
+            <mat-icon>psychology</mat-icon>
+            <div>
+              <strong>{{ 'dashboard.tip_executor_title' | translate }}</strong>
+              <p>{{ 'dashboard.tip_executor' | translate }}</p>
+            </div>
+          </div>
+          <div class="tip">
+            <mat-icon>chat</mat-icon>
+            <div>
+              <strong>{{ 'dashboard.tip_chat_title' | translate }}</strong>
+              <p>{{ 'dashboard.tip_chat' | translate }}</p>
+            </div>
+          </div>
+          <div class="tip">
+            <mat-icon>rate_review</mat-icon>
+            <div>
+              <strong>{{ 'dashboard.tip_reviews_title' | translate }}</strong>
+              <p>{{ 'dashboard.tip_reviews' | translate }}</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

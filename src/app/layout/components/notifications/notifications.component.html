@@ -1,0 +1,82 @@
+<button mat-icon-button
+        [matMenuTriggerFor]="notificationsMenu"
+        class="notifications-button"
+        (click)="$event.stopPropagation()"
+        aria-label="Уведомления">
+  <mat-icon [matBadge]="unreadCount + newAssignmentsCount"
+            matBadgeColor="warn"
+            matBadgeSize="small"
+            [matBadgeHidden]="(unreadCount + newAssignmentsCount) === 0"
+            aria-hidden="false">
+    notifications
+  </mat-icon>
+  <mat-icon *ngIf="newAssignmentsCount > 0" class="pulse-dot" aria-hidden="true">fiber_new</mat-icon>
+</button>
+
+<!-- Выпадающее меню -->
+<mat-menu #notificationsMenu="matMenu"
+          [overlapTrigger]="false"
+          class="notifications-menu">
+  <div class="menu-header">
+    <span>{{ 'notifications.title' | translate }}</span>
+    <button mat-button
+            color="primary"
+            (click)="markAllAsRead(); $event.stopPropagation()"
+            *ngIf="unreadCount > 0">
+      {{ 'notifications.mark_read' | translate }}
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Загрузка -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="30"></mat-spinner>
+    <p>Загрузка...</p>
+  </div>
+
+  <!-- Новые задания (отдельная секция) -->
+  <div *ngIf="newAssignments.length > 0" class="section-header">
+    <span>{{ 'notifications.new_assignments' | translate }}</span>
+  </div>
+
+  <div *ngFor="let assignment of newAssignments" class="notification-item new-assignment" (click)="handleNewAssignmentClick(assignment)">
+    <div class="notification-icon">
+      <mat-icon class="assignment-icon">work_new</mat-icon>
+    </div>
+    <div class="notification-content">
+      <div class="notification-title">{{ assignment.title }}</div>
+      <div class="notification-message">{{ assignment.message || ('notifications.assignment_notification' | translate) }}</div>
+      <div class="notification-budget" *ngIf="assignment.budget">{{ 'notifications.budget' | translate }}: {{ assignment.budget }} $</div>
+    </div>
+  </div>
+
+  <mat-divider *ngIf="newAssignments.length > 0 && notifications.length > 0"></mat-divider>
+
+  <!-- Обычные уведомления -->
+  <div *ngIf="!isLoading && notifications.length === 0 && newAssignments.length === 0" class="empty-state">
+    <mat-icon>notifications_none</mat-icon>
+    <p>{{ 'notifications.no_notifications' | translate }}</p>
+  </div>
+
+  <div *ngFor="let notification of notifications" class="notification-item" [class.unread]="!notification.isRead" (click)="handleNotificationClick(notification)">
+    <div class="notification-icon">
+      <mat-icon [class]="getIconClass(notification.type)">
+        {{ getIcon(notification.type) }}
+      </mat-icon>
+    </div>
+    <div class="notification-content">
+      <div class="notification-title">{{ notification.title }}</div>
+      <div class="notification-message">{{ notification.message }}</div>
+      <div class="notification-time">{{ notification.formattedTime }}</div>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div class="menu-footer">
+    <button mat-button routerLink="/notifications" (click)="$event.stopPropagation()">
+      {{ 'notifications.view_all' | translate }}
+    </button>
+  </div>
+</mat-menu>

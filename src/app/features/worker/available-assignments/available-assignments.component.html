@@ -1,0 +1,46 @@
+<div class="customer-assignments-container">
+  <div class="page-header">
+    <h1><mat-icon>search</mat-icon> {{ 'customer.available_assignments' | translate }}</h1>
+    <p class="subtitle">{{ 'customer.available_assignments_subtitle' | translate }}</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && assignments.length === 0" class="empty-state">
+    <mat-icon>assignment_open</mat-icon>
+    <h2>{{ 'customer.no_open_assignments' | translate }}</h2>
+    <p>{{ 'customer.no_open_assignments_desc' | translate }}</p>
+    <button mat-raised-button color="primary" routerLink="/assignments/create">
+      <mat-icon>add</mat-icon> {{ 'customer.create_assignment' | translate }}
+    </button>
+  </div>
+
+  <div class="assignments-grid" *ngIf="!isLoading && assignments.length > 0">
+    <mat-card *ngFor="let assignment of assignments" class="assignment-card">
+      <mat-card-header>
+        <div class="assignment-icon"><mat-icon>work</mat-icon></div>
+        <mat-card-title>{{ assignment.title }}</mat-card-title>
+        <mat-card-subtitle>{{ 'assignment.created_on' | translate }}: {{ assignment.createdAt | date:'dd.MM.yyyy' }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="description">{{ assignment.description | slice:0:120 }}...</p>
+        <div class="details">
+          <div class="detail"><mat-icon>attach_money</mat-icon><span><strong>{{ assignment.budget }}</strong> ₽</span></div>
+          <div class="detail"><mat-icon>event</mat-icon><span>{{ 'assignment.until' | translate }} {{ assignment.deadline | date:'dd.MM.yyyy' }}</span></div>
+          <div class="detail"><mat-icon>people</mat-icon><span>{{ 'assignment.responses' | translate }}: {{ assignment.responsesCount }}</span></div>
+        </div>
+        <div class="skills" *ngIf="assignment.requiredSkills?.length">
+          <mat-chip *ngFor="let skill of assignment.requiredSkills.slice(0,3)" size="small" color="primary">{{ skill }}</mat-chip>
+        </div>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" [routerLink]="['/assignments', assignment.id]">
+          <mat-icon>visibility</mat-icon> {{ 'assignment.manage' | translate }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

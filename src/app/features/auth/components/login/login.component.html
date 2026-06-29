@@ -1,0 +1,83 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>
+        <h1>{{ 'login.title' | translate }}</h1>
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ 'login.subtitle' | translate }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'login.email' | translate }}</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            placeholder="example@mail.com"
+            (blur)="emailControl?.markAsTouched()"
+            [class.is-invalid]="emailControl?.invalid && emailControl?.touched">
+          <mat-icon matSuffix>email</mat-icon>
+
+          <mat-error *ngIf="emailControl?.hasError('required') && (emailControl?.touched || emailControl?.dirty)">
+            {{ 'login.email_required' | translate }}
+          </mat-error>
+          <mat-error *ngIf="emailControl?.hasError('email') && (emailControl?.touched || emailControl?.dirty)">
+            {{ 'login.email_invalid' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'login.password' | translate }}</mat-label>
+          <input
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            (blur)="passwordControl?.markAsTouched()"
+            [class.is-invalid]="passwordControl?.invalid && passwordControl?.touched">
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="'login.hide_password' | translate">
+            <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+
+          <mat-error *ngIf="passwordControl?.hasError('required') && (passwordControl?.touched || passwordControl?.dirty)">
+            {{ 'login.password_required' | translate }}
+          </mat-error>
+          <mat-error *ngIf="passwordControl?.hasError('minlength') && (passwordControl?.touched || passwordControl?.dirty)">
+            {{ 'login.password_minlength' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <div *ngIf="showErrorMessage && errorMessage" class="error-message">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+          <button type="button" class="close-error" (click)="showErrorMessage = false; errorMessage = '';">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="submit-button"
+          [disabled]="loginForm.invalid || isLoading">
+          <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+          <span *ngIf="!isLoading">{{ 'login.sign_in' | translate }}</span>
+        </button>
+
+        <div class="register-link">
+          <span>{{ 'login.no_account' | translate }}</span>
+          <a routerLink="/register">{{ 'login.register' | translate }}</a>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

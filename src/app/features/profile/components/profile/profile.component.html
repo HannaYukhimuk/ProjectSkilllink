@@ -1,0 +1,148 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <div class="profile-avatar">
+      <mat-icon>account_circle</mat-icon>
+    </div>
+    <div class="profile-info">
+      <h1>{{ user?.login }}</h1>
+      <p class="role">{{ user?.role }}</p>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-value">{{ profile?.completedTasksCount || 0 }}</span>
+          <span class="stat-label">Выполнено заданий</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">{{ profile?.rating || 0 }}</span>
+          <span class="stat-label">Рейтинг</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">{{ user?.skills?.length || 0 }}</span>
+          <span class="stat-label">Навыков</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <mat-tab-group>
+    <mat-tab label="Обо мне">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Информация о профиле</mat-card-title>
+            <button mat-icon-button (click)="editProfile = !editProfile" *ngIf="!editProfile">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </mat-card-header>
+          <mat-card-content>
+            <div *ngIf="!editProfile; else editForm">
+              <div class="info-row">
+                <strong>Полное имя:</strong>
+                <span>{{ profile?.fullName || 'Не указано' }}</span>
+              </div>
+              <div class="info-row">
+                <strong>Email:</strong>
+                <span>{{ user?.email }}</span>
+              </div>
+              <div class="info-row">
+                <strong>О себе:</strong>
+                <p>{{ profile?.bio || 'Не указано' }}</p>
+              </div>
+              <div class="info-row">
+                <strong>Контакты:</strong>
+                <p>{{ profile?.contactInfo || 'Не указано' }}</p>
+              </div>
+              <div class="info-row">
+                <strong>Дата регистрации:</strong>
+                <span>{{ user?.createdAt | date }}</span>
+              </div>
+            </div>
+
+            <ng-template #editForm>
+              <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Полное имя</mat-label>
+                  <input matInput formControlName="fullName">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>О себе</mat-label>
+                  <textarea matInput formControlName="bio" rows="4"></textarea>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Контакты</mat-label>
+                  <input matInput formControlName="contactInfo" placeholder="Telegram, WhatsApp и т.д.">
+                </mat-form-field>
+
+                <div class="form-actions">
+                  <button mat-button type="button" (click)="cancelEdit()">Отмена</button>
+                  <button mat-raised-button color="primary" type="submit" [disabled]="profileForm.invalid">
+                    Сохранить
+                  </button>
+                </div>
+              </form>
+            </ng-template>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Мои навыки">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Навыки</mat-card-title>
+            <button mat-icon-button (click)="showAddSkill = !showAddSkill">
+              <mat-icon>add</mat-icon>
+            </button>
+          </mat-card-header>
+          <mat-card-content>
+            <div *ngIf="showAddSkill" class="add-skill-form">
+              <mat-form-field appearance="outline">
+                <mat-label>Название навыка</mat-label>
+                <input matInput [(ngModel)]="newSkill">
+              </mat-form-field>
+              <button mat-raised-button color="primary" (click)="addSkill()">Добавить</button>
+            </div>
+
+            <div class="skills-list" *ngIf="user?.skills?.length; else noSkills">
+              <mat-chip *ngFor="let skill of user?.skills" (removed)="removeSkill(skill)">
+                {{ skill }}
+                <mat-icon matChipRemove>cancel</mat-icon>
+              </mat-chip>
+            </div>
+            <ng-template #noSkills>
+              <p class="no-data">Навыки не добавлены</p>
+            </ng-template>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Мои задания">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Мои задания</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="coming-soon">Скоро здесь появится список ваших заданий</p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Отзывы">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Отзывы</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="coming-soon">Скоро здесь появятся отзывы</p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

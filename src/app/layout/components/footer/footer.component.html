@@ -1,0 +1,64 @@
+<footer class="footer">
+  <div class="footer-container">
+    <!-- О компании -->
+    <div class="footer-section">
+      <h3>SkillLink</h3>
+      <p>{{ 'footer.description' | translate }}</p>
+      <div class="social-links">
+        <a href="https://github.com" target="_blank" mat-icon-button aria-label="GitHub">
+          <mat-icon>code</mat-icon>
+        </a>
+        <a href="https://t.me" target="_blank" mat-icon-button aria-label="Telegram">
+          <mat-icon>telegram</mat-icon>
+        </a>
+        <a href="mailto:support@skilllink.com" mat-icon-button aria-label="Email">
+          <mat-icon>email</mat-icon>
+        </a>
+      </div>
+    </div>
+
+    <!-- Для заказчиков -->
+    <div class="footer-section">
+      <h4>{{ 'footer.for_customers' | translate }}</h4>
+      <ul>
+        <li><a routerLink="/assignments/create">{{ 'footer.create_assignment' | translate }}</a></li>
+        <li><a routerLink="/users">{{ 'footer.find_specialist' | translate }}</a></li>
+        <li><a routerLink="/app-reviews">{{ 'footer.platform_reviews' | translate }}</a></li>
+        <li><a routerLink="/terms-of-service">{{ 'footer.terms_of_service' | translate }}</a></li>
+      </ul>
+    </div>
+
+    <!-- Для исполнителей -->
+    <div class="footer-section">
+      <h4>{{ 'footer.for_executors' | translate }}</h4>
+      <ul>
+        <li><a routerLink="/profile">{{ 'footer.fill_profile' | translate }}</a></li>
+        <li><a routerLink="/profile/skills">{{ 'footer.add_skills' | translate }}</a></li>
+        <li><a routerLink="/profile/certificates">{{ 'footer.upload_certificates' | translate }}</a></li>
+        <li><a routerLink="/faq">{{ 'footer.faq' | translate }}</a></li>
+      </ul>
+    </div>
+
+    <!-- О проекте -->
+    <div class="footer-section">
+      <h4>{{ 'footer.about_project' | translate }}</h4>
+      <ul>
+        <li><a routerLink="/about">{{ 'footer.about_us' | translate }}</a></li>
+        <li><a routerLink="/privacy-policy">{{ 'footer.privacy_policy' | translate }}</a></li>
+        <li><a routerLink="/terms-of-service">{{ 'footer.terms_of_service' | translate }}</a></li>
+        <li><a routerLink="/faq">{{ 'footer.support' | translate }}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-container">
+      <p>{{ 'footer.copyright' | translate }} {{ currentYear }} SkillLink. {{ 'footer.all_rights_reserved' | translate }}</p>
+      <div class="footer-links">
+        <a routerLink="/privacy-policy">{{ 'footer.privacy' | translate }}</a>
+        <a routerLink="/terms-of-service">{{ 'footer.terms' | translate }}</a>
+        <a routerLink="/faq">{{ 'footer.support_short' | translate }}</a>
+      </div>
+    </div>
+  </div>
+</footer>

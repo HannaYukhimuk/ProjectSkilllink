@@ -1,0 +1,45 @@
+<div class="review-form">
+  <div class="rating-input">
+    <span class="label">{{ 'reviews.your_rating' | translate }}</span>
+    <div class="stars">
+      <mat-icon *ngFor="let star of [1,2,3,4,5]"
+                (click)="setRating(star)"
+                [class.filled]="star <= rating"
+                class="star">
+        {{ star <= rating ? 'star' : 'star_border' }}
+      </mat-icon>
+    </div>
+    <div *ngIf="rating === 0 && formSubmitted" class="error-message">
+      <mat-icon>error</mat-icon>
+      <span>{{ 'reviews.please_rate' | translate }}</span>
+    </div>
+  </div>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>{{ 'reviews.your_review' | translate }}</mat-label>
+    <textarea matInput
+              formControlName="comment"
+              rows="4"
+              [placeholder]="'reviews.review_placeholder' | translate"></textarea>
+    <mat-error *ngIf="form.get('comment')?.hasError('required') && (form.get('comment')?.touched || formSubmitted)">
+      {{ 'reviews.review_required' | translate }}
+    </mat-error>
+    <mat-error *ngIf="form.get('comment')?.hasError('minlength') && (form.get('comment')?.touched || formSubmitted)">
+      {{ 'reviews.min_length' | translate }}
+    </mat-error>
+    <mat-error *ngIf="form.get('comment')?.hasError('maxlength')">
+      {{ 'reviews.max_length' | translate }}
+    </mat-error>
+  </mat-form-field>
+
+  <div class="form-actions">
+    <button *ngIf="!hideCancel" mat-button type="button" (click)="onCancel()">{{ 'common.cancel' | translate }}</button>
+    <button mat-raised-button color="primary"
+            type="button"
+            (click)="onSubmit()"
+            [disabled]="isSubmitting">
+      <mat-spinner diameter="20" *ngIf="isSubmitting"></mat-spinner>
+      <span *ngIf="!isSubmitting">{{ submitLabel | translate }}</span>
+    </button>
+  </div>
+</div>

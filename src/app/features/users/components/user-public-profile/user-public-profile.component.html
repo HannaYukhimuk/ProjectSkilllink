@@ -1,0 +1,214 @@
+<div class="user-profile-container" *ngIf="!isLoading; else loading">
+  <!-- Hero секция -->
+  <div class="profile-hero">
+    <div class="hero-background"></div>
+    <div class="hero-content">
+      <div class="avatar-wrapper">
+        <img [src]="user?.profile?.avatarUrl || '/assets/default-avatar.svg'"
+             [alt]="user?.login"
+             class="avatar">
+      </div>
+
+      <div class="user-info">
+        <h1>{{ user?.profile?.fullName || user?.login }}</h1>
+        <div class="user-meta">
+          <span class="role-badge" [class]="user?.role?.toLowerCase() || ''">
+            {{ getRoleName(user?.role) }}
+          </span>
+          <span class="member-since">
+            <mat-icon>calendar_today</mat-icon>
+            {{ 'user.member_since' | translate }} {{ (user?.createdAt | date:'MMMM yyyy') || '' }}
+          </span>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <app-rating-display [rating]="userRating"
+                                [totalReviews]="user?.stats?.totalReviews || 0"
+                                size="large">
+            </app-rating-display>
+            <span class="rating-value">{{ userRating }}/5</span>
+          </div>
+          <div class="stat">
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ user?.stats?.completedTasks || 0 }} {{ 'user.completed_tasks' | translate }}</span>
+          </div>
+          <div class="stat">
+            <mat-icon>favorite</mat-icon>
+            <span>{{ user?.stats?.totalLikes || 0 }} {{ 'user.likes' | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Контент с табами -->
+  <mat-tab-group class="profile-tabs" (selectedTabChange)="onTabChange($event)">
+    <!-- Таб "О пользователе" -->
+    <mat-tab [label]="'user.about' | translate">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <!-- Биография -->
+            <div class="bio-section">
+              <h3>
+                <mat-icon>description</mat-icon>
+                {{ 'user.bio' | translate }}
+              </h3>
+              <div class="bio-content" *ngIf="user?.profile?.bio; else noBio">
+                <p>{{ user?.profile?.bio }}</p>
+              </div>
+              <ng-template #noBio>
+                <div class="empty-info">
+                  <mat-icon>info</mat-icon>
+                  <span>{{ 'user.no_bio' | translate }}</span>
+                </div>
+              </ng-template>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Детальная информация -->
+            <div class="details-section">
+              <h3>
+                <mat-icon>person</mat-icon>
+                {{ 'user.personal_info' | translate }}
+              </h3>
+              <div class="details-grid">
+                <div class="detail-item" *ngIf="user?.profile?.profession; else noProfession">
+                  <mat-icon>work</mat-icon>
+                  <div>
+                    <span class="label">{{ 'user.profession' | translate }}</span>
+                    <span class="value">{{ user?.profile?.profession }}</span>
+                  </div>
+                </div>
+                <ng-template #noProfession>
+                  <div class="detail-item empty">
+                    <mat-icon>work</mat-icon>
+                    <div>
+                      <span class="label">{{ 'user.profession' | translate }}</span>
+                      <span class="value empty-value">{{ 'profile.not_specified' | translate }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+
+                <div class="detail-item" *ngIf="user?.profile?.company; else noCompany">
+                  <mat-icon>business</mat-icon>
+                  <div>
+                    <span class="label">{{ 'user.company' | translate }}</span>
+                    <span class="value">{{ user?.profile?.company }}</span>
+                  </div>
+                </div>
+                <ng-template #noCompany>
+                  <div class="detail-item empty">
+                    <mat-icon>business</mat-icon>
+                    <div>
+                      <span class="label">{{ 'user.company' | translate }}</span>
+                      <span class="value empty-value">{{ 'profile.not_specified' | translate }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+
+                <div class="detail-item" *ngIf="user?.profile?.location; else noLocation">
+                  <mat-icon>location_on</mat-icon>
+                  <div>
+                    <span class="label">{{ 'user.location' | translate }}</span>
+                    <span class="value">{{ user?.profile?.location }}</span>
+                  </div>
+                </div>
+                <ng-template #noLocation>
+                  <div class="detail-item empty">
+                    <mat-icon>location_on</mat-icon>
+                    <div>
+                      <span class="label">{{ 'user.location' | translate }}</span>
+                      <span class="value empty-value">{{ 'profile.not_specified' | translate }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+
+                <div class="detail-item" *ngIf="user?.profile?.website; else noWebsite">
+                  <mat-icon>link</mat-icon>
+                  <div>
+                    <span class="label">{{ 'user.website' | translate }}</span>
+                    <a [href]="user?.profile?.website" target="_blank" class="value">
+                      {{ user?.profile?.website }}
+                    </a>
+                  </div>
+                </div>
+                <ng-template #noWebsite>
+                  <div class="detail-item empty">
+                    <mat-icon>link</mat-icon>
+                    <div>
+                      <span class="label">{{ 'user.website' | translate }}</span>
+                      <span class="value empty-value">{{ 'profile.not_specified' | translate }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Навыки -->
+            <div class="skills-section">
+              <h3>
+                <mat-icon>psychology</mat-icon>
+                {{ 'user.skills' | translate }}
+              </h3>
+              <div *ngIf="user?.skills?.length; else noSkills">
+                <div class="skills-list">
+                  <mat-chip *ngFor="let skill of user?.skills" color="primary" selected>
+                    {{ skill }}
+                  </mat-chip>
+                </div>
+              </div>
+              <ng-template #noSkills>
+                <div class="empty-info">
+                  <mat-icon>psychology</mat-icon>
+                  <span>{{ 'user.no_skills_list' | translate }}</span>
+                </div>
+              </ng-template>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Таб "Отзывы" -->
+    <mat-tab [label]="'profile.reviews' | translate">
+      <div class="tab-content">
+        <app-reviews-list [userId]="userId"></app-reviews-list>
+      </div>
+    </mat-tab>
+
+    <!-- Таб "Оставить отзыв" -->
+    <mat-tab *ngIf="canLeaveReview" [label]="'user.leave_review' | translate">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>rate_review</mat-icon>
+              {{ 'user.your_review_about' | translate }} {{ user?.profile?.fullName || user?.login }}
+            </mat-card-title>
+            <mat-card-subtitle>
+              {{ 'review.help_others' | translate }}
+            </mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <app-review-form
+              [submitLabel]="'reviews.submit' | translate"
+              (submit)="submitReview($event)">
+            </app-review-form>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+
+<ng-template #loading>
+  <div class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+</ng-template>

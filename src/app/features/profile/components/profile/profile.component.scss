@@ -1,0 +1,133 @@
+.profile-container {
+  max-width: 1000px;
+  margin: 80px auto 40px;
+  padding: 20px;
+}
+
+.profile-header {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 32px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.profile-avatar mat-icon {
+  font-size: 100px;
+  width: 100px;
+  height: 100px;
+  color: #667eea;
+}
+
+.profile-info h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  color: #333;
+}
+
+.profile-info .role {
+  color: #667eea;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.stats {
+  display: flex;
+  gap: 32px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.tab-content {
+  margin-top: 20px;
+}
+
+.info-row {
+  margin-bottom: 16px;
+  display: flex;
+
+  strong {
+    width: 120px;
+    color: #666;
+  }
+
+  span, p {
+    color: #333;
+    margin: 0;
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.add-skill-form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.no-data, .coming-soon {
+  text-align: center;
+  color: #999;
+  padding: 40px;
+}
+
+@media (max-width: 768px) {
+  .profile-container {
+    margin-top: 70px;
+  }
+
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .stats {
+    justify-content: center;
+  }
+
+  .info-row {
+    flex-direction: column;
+
+    strong {
+      margin-bottom: 4px;
+    }
+  }
+}

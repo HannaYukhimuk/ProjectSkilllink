@@ -1,0 +1,174 @@
+<div class="admin-assignments-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>admin_panel_settings</mat-icon>
+        Управление заданиями (Админ)
+      </mat-card-title>
+      <mat-card-subtitle>
+        Просмотр, редактирование и управление всеми заданиями платформы
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Статистика -->
+      <div class="stats-cards" *ngIf="!isLoading">
+        <div class="stat-card">
+          <div class="stat-value">{{ totalAssignments }}</div>
+          <div class="stat-label">Всего заданий</div>
+        </div>
+        <div class="stat-card open">
+          <div class="stat-value">{{ openCount }}</div>
+          <div class="stat-label">Открытых</div>
+        </div>
+        <div class="stat-card progress">
+          <div class="stat-value">{{ inProgressCount }}</div>
+          <div class="stat-label">В работе</div>
+        </div>
+        <div class="stat-card completed">
+          <div class="stat-value">{{ completedCount }}</div>
+          <div class="stat-label">Завершено</div>
+        </div>
+      </div>
+
+      <!-- Фильтры -->
+      <div class="filters">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Поиск</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="По названию, описанию или заказчику">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="status-filter">
+          <mat-label>Статус</mat-label>
+          <mat-select (selectionChange)="filterByStatus($event.value)">
+            <mat-option value="">Все</mat-option>
+            <mat-option value="Open">Открытые</mat-option>
+            <mat-option value="InProgress">В работе</mat-option>
+            <mat-option value="Completed">Завершенные</mat-option>
+            <mat-option value="Cancelled">Отмененные</mat-option>
+            <mat-option value="Dispute">Спор</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="refresh()">
+          <mat-icon>refresh</mat-icon>
+          Обновить
+        </button>
+      </div>
+
+      <!-- Таблица заданий -->
+      <div class="table-container" *ngIf="!isLoading; else loading">
+        <table mat-table [dataSource]="dataSource" matSort (matSortChange)="sortData($event)" class="assignments-table">
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Название</th>
+            <td mat-cell *matCellDef="let assignment">
+              <a [routerLink]="['/assignments', assignment.id]" target="_blank" class="assignment-link">
+                {{ assignment.title }}
+              </a>
+              <div class="assignment-meta">
+                <span>ID: {{ assignment.id | slice:0:8 }}...</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="customer">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Заказчик</th>
+            <td mat-cell *matCellDef="let assignment">
+              <div class="user-cell">
+                <mat-icon>account_circle</mat-icon>
+                <span>{{ assignment.customerLogin }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="executor">
+            <th mat-header-cell *matHeaderCellDef>Исполнитель</th>
+            <td mat-cell *matCellDef="let assignment">
+              <div *ngIf="assignment.executorLogin; else noExecutor" class="user-cell">
+                <mat-icon>person</mat-icon>
+                <span>{{ assignment.executorLogin }}</span>
+              </div>
+              <ng-template #noExecutor>
+                <span class="no-data">—</span>
+              </ng-template>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="budget">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Бюджет</th>
+            <td mat-cell *matCellDef="let assignment">
+              <span class="budget">{{ assignment.budget }} $</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="deadline">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Дедлайн</th>
+            <td mat-cell *matCellDef="let assignment">
+              <span [class.expired]="isExpired(assignment.deadline)">
+                {{ assignment.deadline | date:'dd.MM.yyyy' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Статус</th>
+            <td mat-cell *matCellDef="let assignment">
+              <mat-chip [color]="getStatusColor(assignment.status)" selected>
+                {{ getStatusText(assignment.status) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Создано</th>
+            <td mat-cell *matCellDef="let assignment">
+              {{ assignment.createdAt | date:'dd.MM.yyyy' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="responsesCount">
+            <th mat-header-cell *matHeaderCellDef>Откликов</th>
+            <td mat-cell *matCellDef="let assignment">
+              {{ assignment.responsesCount }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Действия</th>
+            <td mat-cell *matCellDef="let assignment">
+              <button mat-icon-button color="primary" (click)="editAssignment(assignment)" matTooltip="Редактировать">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button [color]="assignment.status === 'Open' ? 'primary' : 'accent'"
+                      (click)="viewDetails(assignment)" matTooltip="Детали">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteAssignment(assignment)" matTooltip="Удалить"
+                      *ngIf="assignment.status === 'Open'">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]"
+                       [pageSize]="pageSize"
+                       [length]="totalAssignments"
+                       (page)="onPageChange($event)"
+                       showFirstLastButtons>
+        </mat-paginator>
+      </div>
+
+      <ng-template #loading>
+        <div class="loading-spinner">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Загрузка заданий...</p>
+        </div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+</div>

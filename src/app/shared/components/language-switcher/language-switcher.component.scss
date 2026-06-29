@@ -1,0 +1,19 @@
+.language-btn {
+  margin: 0 4px;
+}
+
+.active {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+::ng-deep .mat-mdc-menu-item .mat-icon {
+  margin-right: 8px;
+}
+
+::ng-deep .mat-mdc-menu-item .mat-icon:not(.mat-icon-no-color) {
+  color: transparent;
+}
+
+::ng-deep .mat-mdc-menu-item.active .mat-icon:not(.mat-icon-no-color) {
+  color: #1976d2;
+}

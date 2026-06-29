@@ -1,0 +1,187 @@
+.notifications-button {
+  position: relative;
+
+  ::ng-deep .mat-badge-content {
+    top: -4px;
+    right: -4px;
+  }
+
+  .pulse-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    font-size: 14px;
+    color: #ff9800;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+}
+
+.notifications-menu {
+  min-width: 380px;
+  max-width: 450px;
+  max-height: 550px;
+
+  ::ng-deep .mat-mdc-menu-panel {
+    max-height: 550px;
+    overflow-y: auto;
+  }
+}
+
+.section-header {
+  padding: 12px 16px 8px;
+  background: #fff3e0;
+  font-weight: 600;
+  color: #ff9800;
+  font-size: 13px;
+}
+
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: white;
+
+  span {
+    font-weight: 600;
+    color: #333;
+    font-size: 16px;
+  }
+}
+
+.loading-state {
+  text-align: center;
+  padding: 30px;
+
+  p {
+    margin-top: 12px;
+    color: #999;
+    font-size: 13px;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #ccc;
+    margin-bottom: 12px;
+  }
+
+  p {
+    color: #999;
+    margin: 0;
+  }
+}
+
+.notification-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:hover {
+    background-color: #f5f5f5;
+  }
+
+  &.unread {
+    background-color: #e3f2fd;
+
+    &:hover {
+      background-color: #bbdefb;
+    }
+  }
+
+  &.new-assignment {
+    background: linear-gradient(135deg, #fff8e1 0%, #fff3e0 100%);
+    border-left: 3px solid #ff9800;
+
+    &:hover {
+      background: linear-gradient(135deg, #fff0d4 0%, #ffebcc 100%);
+    }
+  }
+
+  .notification-icon {
+    flex-shrink: 0;
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+
+      &.invitation { color: #2196f3; }
+      &.response { color: #4caf50; }
+      &.assignment_started { color: #ff9800; }
+      &.assignment_completed { color: #9c27b0; }
+      &.review { color: #f44336; }
+      &.system { color: #607d8b; }
+      &.assignment-icon { color: #ff9800; }
+    }
+  }
+
+  .notification-content {
+    flex: 1;
+    min-width: 0;
+
+    .notification-title {
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .notification-message {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 4px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .notification-budget {
+      font-size: 12px;
+      color: #4caf50;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .notification-time {
+      font-size: 11px;
+      color: #999;
+    }
+  }
+}
+
+.menu-footer {
+  padding: 8px;
+  text-align: center;
+  background: white;
+
+  button {
+    width: 100%;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+@media (max-width: 480px) {
+  .notifications-menu {
+    min-width: 300px;
+    max-width: 320px;
+  }
+}

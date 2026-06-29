@@ -1,0 +1,64 @@
+<div class="completed-assignments-container">
+  <div class="page-header">
+    <h1>
+      <mat-icon>check_circle</mat-icon>
+      {{ 'completed_assignments.title' | translate }}
+    </h1>
+    <p class="subtitle">{{ 'completed_assignments.subtitle' | translate }}</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && assignments.length === 0" class="empty-state">
+    <mat-icon>history</mat-icon>
+    <h2>{{ 'completed_assignments.no_completed' | translate }}</h2>
+    <p>{{ 'completed_assignments.no_completed_desc' | translate }}</p>
+  </div>
+
+  <div class="assignments-grid" *ngIf="!isLoading && assignments.length > 0">
+    <mat-card *ngFor="let assignment of assignments" class="assignment-card">
+      <mat-card-header>
+        <div class="assignment-icon">
+          <mat-icon>task_alt</mat-icon>
+        </div>
+        <mat-card-title>{{ assignment.title }}</mat-card-title>
+        <mat-card-subtitle>
+          {{ 'completed_assignments.executor' | translate }}: {{ assignment.executorLogin }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="details">
+          <div class="detail">
+            <mat-icon>attach_money</mat-icon>
+            <span><strong>{{ assignment.budget }}</strong> ₽</span>
+          </div>
+          <div class="detail">
+            <mat-icon>event</mat-icon>
+            <span>{{ 'completed_assignments.completed_on' | translate }} {{ assignment.completedAt | date:'dd.MM.yyyy' }}</span>
+          </div>
+        </div>
+
+        <div class="review-status" *ngIf="!assignment.reviewLeft">
+          <mat-icon>rate_review</mat-icon>
+          <span>{{ 'completed_assignments.no_review_yet' | translate }}</span>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-button color="primary" [routerLink]="['/assignment', assignment.id, 'chat']">
+          <mat-icon>chat</mat-icon>
+          {{ 'completed_assignments.chat' | translate }}
+        </button>
+        <button mat-raised-button [color]="assignment.reviewLeft ? 'basic' : 'primary'"
+                [routerLink]="['/assignment', assignment.id, 'details']">
+          <mat-icon>{{ assignment.reviewLeft ? 'visibility' : 'rate_review' }}</mat-icon>
+          {{ assignment.reviewLeft ? ('completed_assignments.view' | translate) : ('completed_assignments.leave_review' | translate) }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

@@ -1,0 +1,401 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: linear-gradient(135deg, #D48AAA 0%, #2AB88F 100%) !important;
+  box-shadow: 0 2px 12px rgba(42, 184, 143, 0.15);
+  padding: 0;
+}
+
+.header-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  min-height: 64px;
+  gap: 16px;
+}
+
+.left-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+
+  mat-icon {
+    font-size: 24px;
+  }
+
+  &:hover {
+    background: rgba(255,255,255,0.1);
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: white;
+  font-size: 24px;
+  font-weight: 600;
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: nowrap;
+
+  a, button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255,255,255,0.9) !important;
+    font-size: 14px;
+    padding: 0 12px;
+    white-space: nowrap;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .dropdown-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      margin-left: 2px;
+    }
+
+    &.active {
+      background-color: rgba(255,255,255,0.2);
+      border-radius: 4px;
+    }
+
+    &:hover {
+      background-color: rgba(255,255,255,0.15);
+    }
+  }
+}
+
+.auth-links {
+  border-left: 1px solid rgba(255,255,255,0.3);
+  padding-left: 8px;
+  margin-left: 4px;
+}
+
+.right-section {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.user-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white !important;
+  padding: 0 12px;
+  max-width: 180px;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .username {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 120px;
+  }
+
+  .dropdown-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+.user-button-long .username {
+  max-width: 80px;
+}
+
+.login-btn, .register-btn {
+  white-space: nowrap;
+}
+
+/* Мобильное меню */
+.mobile-menu-overlay {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  animation: fadeIn 0.2s ease;
+}
+
+.mobile-menu-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 100%;
+  background: white;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+  animation: slideIn 0.2s ease;
+  overflow-y: auto;
+}
+
+.mobile-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+  background: linear-gradient(135deg, #D48AAA20 0%, #2AB88F20 100%);
+  border-bottom: 1px solid #e0e0e0;
+
+  .mobile-avatar mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #2AB88F;
+  }
+
+  .mobile-user-details {
+    flex: 1;
+
+    .mobile-username {
+      font-weight: 600;
+      font-size: 16px;
+      color: #333;
+      word-break: break-all;
+    }
+
+    .mobile-user-role {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+  }
+}
+
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: #333;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.2s;
+
+    mat-icon {
+      color: #2AB88F;
+    }
+
+    &:hover {
+      background: #f5f5f5;
+    }
+  }
+
+  .mobile-divider {
+    height: 1px;
+    background: #e0e0e0;
+    margin: 12px 0;
+  }
+
+  .mobile-submenu {
+    margin: 8px 0;
+    padding-left: 16px;
+    border-left: 2px solid #2AB88F;
+
+    .mobile-submenu-header {
+      padding: 8px 16px;
+      font-weight: 600;
+      color: #2AB88F;
+      font-size: 14px;
+    }
+
+    a {
+      padding-left: 44px;
+      font-size: 14px;
+    }
+  }
+
+  .mobile-language {
+    padding: 8px 16px;
+    border-top: 1px solid #e0e0e0;
+    margin-top: 8px;
+  }
+
+  .mobile-logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: #f44336;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+
+    mat-icon {
+      color: #f44336;
+    }
+
+    &:hover {
+      background: #ffebee;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+/* Планшеты */
+@media (max-width: 1024px) {
+  .nav-links span {
+    display: none;
+  }
+
+  .nav-links a, .nav-links button {
+    padding: 0 8px;
+    min-width: 40px;
+  }
+
+  .auth-links {
+    border-left: none;
+    padding-left: 0;
+    margin-left: 0;
+  }
+
+  .user-button .username {
+    display: none;
+  }
+}
+
+/* Мобильные устройства */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 0 12px;
+    min-height: 56px;
+    gap: 8px;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .desktop-nav.hide-on-mobile {
+    display: none;
+  }
+
+  .right-section {
+    gap: 4px;
+  }
+
+  .login-btn span, .register-btn span {
+    display: none;
+  }
+
+  .login-btn mat-icon, .register-btn mat-icon {
+    margin: 0;
+  }
+
+  .logo span {
+    display: inline;
+  }
+
+  .mobile-menu-overlay {
+    top: 56px;
+  }
+}
+
+/* Очень маленькие экраны */
+@media (max-width: 480px) {
+  .right-section {
+    gap: 2px;
+  }
+
+  .logo {
+    font-size: 20px;
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .mobile-menu-content {
+    width: 280px;
+  }
+}

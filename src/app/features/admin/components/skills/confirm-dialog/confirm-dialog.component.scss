@@ -1,0 +1,14 @@
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #fff3cd;
+  border-radius: 4px;
+  color: #856404;
+
+  mat-icon {
+    color: #856404;
+  }
+}

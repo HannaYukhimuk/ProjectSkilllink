@@ -1,0 +1,11 @@
+<div class="rating-display" [class.small]="size === 'small'" [class.large]="size === 'large'">
+  <div class="stars">
+    <mat-icon *ngFor="let star of fullStars" class="star full">star</mat-icon>
+    <mat-icon *ngIf="hasHalfStar" class="star half">star_half</mat-icon>
+    <mat-icon *ngFor="let star of emptyStars" class="star empty">star_border</mat-icon>
+  </div>
+  <span class="rating-value" *ngIf="showValue">{{ rating.toFixed(1) }}</span>
+  <span class="review-count" *ngIf="showCount && totalReviews > 0">
+        ({{ totalReviews }} {{ getReviewsDeclension() | translate }})
+      </span>
+</div>

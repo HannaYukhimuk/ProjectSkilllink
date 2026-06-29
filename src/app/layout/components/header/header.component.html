@@ -1,0 +1,220 @@
+<mat-toolbar color="primary" class="header">
+  <div class="header-container">
+    <!-- Левая часть: логотип и мобильное меню -->
+    <div class="left-section">
+      <button class="mobile-menu-btn" (click)="toggleMobileMenu()" *ngIf="isMobile">
+        <mat-icon>{{ isMobileMenuOpen ? 'close' : 'menu' }}</mat-icon>
+      </button>
+      <a routerLink="/" class="logo">
+        <mat-icon>link</mat-icon>
+        <span>SkillLink</span>
+      </a>
+    </div>
+
+    <!-- Десктопная навигация -->
+    <div class="desktop-nav" [class.hide-on-mobile]="isMobile">
+      <div class="nav-links">
+        <a routerLink="/assignments" routerLinkActive="active" mat-button>
+          <mat-icon>work</mat-icon>
+          <span>{{ 'nav.assignments' | translate }}</span>
+        </a>
+        <a routerLink="/app-reviews" routerLinkActive="active" mat-button>
+          <mat-icon>star</mat-icon>
+          <span>{{ 'nav.reviews' | translate }}</span>
+        </a>
+        <a routerLink="/users" routerLinkActive="active" mat-button>
+          <mat-icon>people</mat-icon>
+          <span>{{ 'nav.users' | translate }}</span>
+        </a>
+      </div>
+
+      <div class="nav-links auth-links" *ngIf="isAuthenticated">
+        <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active" mat-button>
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>{{ 'nav.admin' | translate }}</span>
+        </a>
+        <a routerLink="/chat" routerLinkActive="active" mat-button>
+          <mat-icon>chat</mat-icon>
+          <span>{{ 'nav.chat' | translate }}</span>
+        </a>
+        <a *ngIf="isCustomer" routerLink="/my-statistics" routerLinkActive="active" mat-button>
+          <mat-icon>analytics</mat-icon>
+          <span>{{ 'nav.statistics' | translate }}</span>
+        </a>
+        <a routerLink="/my-tickets" mat-button>
+          <mat-icon>support_agent</mat-icon>
+          <span>{{ 'nav.support' | translate }}</span>
+        </a>
+
+        <button *ngIf="isUser" mat-button [matMenuTriggerFor]="userMenu">
+          <mat-icon>assignment_ind</mat-icon>
+          <span>{{ 'nav.my_assignments' | translate }}</span>
+          <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <a mat-menu-item routerLink="/user/offered">
+            <mat-icon>inbox</mat-icon>
+            <span>{{ 'nav.offered_assignments' | translate }}</span>
+          </a>
+          <a mat-menu-item routerLink="/user/current">
+            <mat-icon>play_circle</mat-icon>
+            <span>{{ 'nav.current_assignments' | translate }}</span>
+          </a>
+          <a mat-menu-item routerLink="/user/completed">
+            <mat-icon>history</mat-icon>
+            <span>{{ 'nav.completed_assignments' | translate }}</span>
+          </a>
+        </mat-menu>
+
+        <button *ngIf="isCustomer" mat-button [matMenuTriggerFor]="customerMenu">
+          <mat-icon>assignment_turned_in</mat-icon>
+          <span>{{ 'nav.my_assignments' | translate }}</span>
+          <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #customerMenu="matMenu">
+          <a mat-menu-item routerLink="/customer/available">
+            <mat-icon>search</mat-icon>
+            <span>{{ 'nav.available_assignments' | translate }}</span>
+          </a>
+          <a mat-menu-item routerLink="/customer/current">
+            <mat-icon>play_circle</mat-icon>
+            <span>{{ 'nav.current_assignments' | translate }}</span>
+          </a>
+          <a mat-menu-item routerLink="/customer/completed">
+            <mat-icon>history</mat-icon>
+            <span>{{ 'nav.completed_assignments' | translate }}</span>
+          </a>
+        </mat-menu>
+      </div>
+    </div>
+
+    <!-- Правая секция -->
+    <div class="right-section">
+      <app-language-switcher></app-language-switcher>
+
+      <ng-container *ngIf="isAuthenticated; else loginBlock">
+        <app-notifications></app-notifications>
+        <button mat-button [matMenuTriggerFor]="userMenuProfile" class="user-button" [class.user-button-long]="isLongLogin">
+          <mat-icon>account_circle</mat-icon>
+          <span class="username">{{ getShortLogin() }}</span>
+          <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #userMenuProfile="matMenu">
+          <a mat-menu-item routerLink="/profile">
+            <mat-icon>person</mat-icon>
+            <span>{{ 'nav.profile' | translate }}</span>
+          </a>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>exit_to_app</mat-icon>
+            <span>{{ 'nav.logout' | translate }}</span>
+          </button>
+        </mat-menu>
+      </ng-container>
+
+      <ng-template #loginBlock>
+        <a mat-button routerLink="/login" class="login-btn">
+          <mat-icon>login</mat-icon>
+          <span>{{ 'nav.login' | translate }}</span>
+        </a>
+        <a mat-raised-button color="accent" routerLink="/register" class="register-btn">
+          <mat-icon>person_add</mat-icon>
+          <span>{{ 'nav.register' | translate }}</span>
+        </a>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-menu-overlay" *ngIf="isMobile && isMobileMenuOpen" (click)="closeMobileMenu()">
+    <div class="mobile-menu-content" (click)="$event.stopPropagation()">
+      <div class="mobile-user-info" *ngIf="isAuthenticated && currentUser">
+        <div class="mobile-avatar">
+          <mat-icon>account_circle</mat-icon>
+        </div>
+        <div class="mobile-user-details">
+          <div class="mobile-username">{{ currentUser.login }}</div>
+          <div class="mobile-user-role">{{ getUserRoleText() }}</div>
+        </div>
+      </div>
+      <div class="mobile-nav-links">
+        <a routerLink="/" (click)="closeMobileMenu()">
+          <mat-icon>home</mat-icon>
+          <span>{{ 'nav.home' | translate }}</span>
+        </a>
+        <a routerLink="/assignments" (click)="closeMobileMenu()">
+          <mat-icon>work</mat-icon>
+          <span>{{ 'nav.assignments' | translate }}</span>
+        </a>
+        <a routerLink="/app-reviews" (click)="closeMobileMenu()">
+          <mat-icon>star</mat-icon>
+          <span>{{ 'nav.reviews' | translate }}</span>
+        </a>
+        <a routerLink="/users" (click)="closeMobileMenu()">
+          <mat-icon>people</mat-icon>
+          <span>{{ 'nav.users' | translate }}</span>
+        </a>
+
+        <div class="mobile-divider" *ngIf="isAuthenticated"></div>
+
+        <a *ngIf="isAdmin" routerLink="/admin" (click)="closeMobileMenu()">
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>{{ 'nav.admin' | translate }}</span>
+        </a>
+        <a *ngIf="isAuthenticated" routerLink="/chat" (click)="closeMobileMenu()">
+          <mat-icon>chat</mat-icon>
+          <span>{{ 'nav.chat' | translate }}</span>
+        </a>
+        <a *ngIf="isCustomer" routerLink="/my-statistics" (click)="closeMobileMenu()">
+          <mat-icon>analytics</mat-icon>
+          <span>{{ 'nav.statistics' | translate }}</span>
+        </a>
+        <a *ngIf="isAuthenticated" routerLink="/my-tickets" (click)="closeMobileMenu()">
+          <mat-icon>support_agent</mat-icon>
+          <span>{{ 'nav.support' | translate }}</span>
+        </a>
+
+        <div *ngIf="isUser" class="mobile-submenu">
+          <div class="mobile-submenu-header">{{ 'nav.my_assignments' | translate }}</div>
+          <a routerLink="/user/offered" (click)="closeMobileMenu()">
+            <mat-icon>inbox</mat-icon> {{ 'nav.offered_assignments' | translate }}
+          </a>
+          <a routerLink="/user/current" (click)="closeMobileMenu()">
+            <mat-icon>play_circle</mat-icon> {{ 'nav.current_assignments' | translate }}
+          </a>
+          <a routerLink="/user/completed" (click)="closeMobileMenu()">
+            <mat-icon>history</mat-icon> {{ 'nav.completed_assignments' | translate }}
+          </a>
+        </div>
+
+        <div *ngIf="isCustomer" class="mobile-submenu">
+          <div class="mobile-submenu-header">{{ 'nav.my_assignments' | translate }}</div>
+          <a routerLink="/customer/available" (click)="closeMobileMenu()">
+            <mat-icon>search</mat-icon> {{ 'nav.available_assignments' | translate }}
+          </a>
+          <a routerLink="/customer/current" (click)="closeMobileMenu()">
+            <mat-icon>play_circle</mat-icon> {{ 'nav.current_assignments' | translate }}
+          </a>
+          <a routerLink="/customer/completed" (click)="closeMobileMenu()">
+            <mat-icon>history</mat-icon> {{ 'nav.completed_assignments' | translate }}
+          </a>
+        </div>
+
+        <div class="mobile-divider" *ngIf="isAuthenticated"></div>
+
+        <div class="mobile-language">
+          <app-language-switcher></app-language-switcher>
+        </div>
+
+        <a *ngIf="isAuthenticated" routerLink="/profile" (click)="closeMobileMenu()">
+          <mat-icon>person</mat-icon>
+          <span>{{ 'nav.profile' | translate }}</span>
+        </a>
+        <button class="mobile-logout-btn" (click)="logout()" *ngIf="isAuthenticated">
+          <mat-icon>exit_to_app</mat-icon>
+          <span>{{ 'nav.logout' | translate }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</mat-toolbar>

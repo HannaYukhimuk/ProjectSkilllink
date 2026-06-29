@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>{{ data.id ? 'Редактировать тему' : 'Создать тему' }}</h2>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Название темы</mat-label>
+      <input matInput formControlName="name" placeholder="Введите название">
+      <mat-error *ngIf="form.get('name')?.hasError('required')">
+        Название обязательно
+      </mat-error>
+      <mat-error *ngIf="form.get('name')?.hasError('maxlength')">
+        Название не может превышать 100 символов
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Описание</mat-label>
+      <textarea matInput formControlName="description" rows="3"
+                placeholder="Введите описание темы (необязательно)"></textarea>
+      <mat-hint align="end">{{ form.get('description')?.value?.length || 0 }}/500</mat-hint>
+      <mat-error *ngIf="form.get('description')?.hasError('maxlength')">
+        Описание не может превышать 500 символов
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Родительская тема</mat-label>
+      <mat-select formControlName="parentTopicId">
+        <mat-option [value]="null">Нет (корневая тема)</mat-option>
+        <mat-option *ngFor="let topic of parentTopics" [value]="topic.id">
+          {{ topic.name }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="onCancel()">Отмена</button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+      {{ data.id ? 'Сохранить' : 'Создать' }}
+    </button>
+  </mat-dialog-actions>
+</form>

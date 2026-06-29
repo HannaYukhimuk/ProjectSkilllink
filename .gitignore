@@ -1,0 +1,22 @@
+﻿# dependencies
+/node_modules
+
+# production
+/dist
+/.angular
+
+# misc
+.DS_Store
+*.log
+.env
+.env.*
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# angular
+/.angular/cache

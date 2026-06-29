@@ -1,0 +1,173 @@
+<div class="ticket-dialog">
+  <div class="dialog-header">
+    <h2 mat-dialog-title>
+      <mat-icon>support_agent</mat-icon>
+      {{ ticket?.title || 'Обращение' }}
+    </h2>
+    <button mat-icon-button (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <div class="ticket-info" *ngIf="ticket">
+      <div class="info-row">
+        <span class="label">Пользователь:</span>
+        <span class="value">{{ ticket.userLogin }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Тип:</span>
+        <mat-chip [color]="getTypeColor(ticket.type)" size="small">
+          <mat-icon>{{ getTypeIcon(ticket.type) }}</mat-icon>
+          {{ getTypeText(ticket.type) }}
+        </mat-chip>
+      </div>
+      <div class="info-row">
+        <span class="label">Приоритет:</span>
+        <mat-chip [color]="getPriorityColor(ticket.priority)" size="small">
+          {{ getPriorityText(ticket.priority) }}
+        </mat-chip>
+      </div>
+      <div class="info-row">
+        <span class="label">Статус:</span>
+        <mat-chip [color]="getStatusColor(ticket.status)" size="small">
+          {{ getStatusText(ticket.status) }}
+        </mat-chip>
+      </div>
+      <div class="info-row">
+        <span class="label">Создано:</span>
+        <span class="value">{{ ticket.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <div class="message-section">
+      <h3>
+        <mat-icon>message</mat-icon>
+        Сообщение пользователя
+      </h3>
+      <div class="message-content">
+        {{ ticket?.message }}
+      </div>
+    </div>
+
+    <div class="comments-section" *ngIf="ticket?.comments?.length">
+      <h3>
+        <mat-icon>history</mat-icon>
+        История переписки
+      </h3>
+      <div *ngFor="let comment of ticket?.comments" class="comment-item" [class.admin-comment]="comment.isAdminResponse">
+        <div class="comment-header">
+          <mat-icon>{{ comment.isAdminResponse ? 'support_agent' : 'account_circle' }}</mat-icon>
+          <span class="comment-author">{{ comment.userLogin }}</span>
+          <span class="comment-date">{{ comment.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+        </div>
+        <div class="comment-message">{{ comment.message }}</div>
+      </div>
+    </div>
+
+    <mat-divider *ngIf="ticket?.comments?.length"></mat-divider>
+
+    <div class="quick-response" *ngIf="ticket?.status !== 'Resolved' && ticket?.status !== 'Closed'">
+      <h3>
+        <mat-icon>reply</mat-icon>
+        Быстрый ответ
+      </h3>
+      <form [formGroup]="responseForm" (ngSubmit)="sendResponse()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ответ пользователю</mat-label>
+          <textarea matInput formControlName="response" rows="3"
+                    placeholder="Напишите ответ..."></textarea>
+        </mat-form-field>
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit" [disabled]="responseForm.invalid || isSubmitting">
+            <mat-spinner diameter="20" *ngIf="isSubmitting"></mat-spinner>
+            <span *ngIf="!isSubmitting">Отправить ответ</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Действия администратора -->
+    <div class="admin-actions">
+      <h3>
+        <mat-icon>admin_panel_settings</mat-icon>
+        Действия
+      </h3>
+
+      <div class="actions-grid">
+        <!-- Взять в работу -->
+        <button mat-stroked-button color="primary"
+                (click)="assignToMe()"
+                [disabled]="isProcessing || ticket?.assignedToAdminId"
+                *ngIf="!ticket?.assignedToAdminId">
+          <mat-icon>assignment_ind</mat-icon>
+          Взять в работу
+        </button>
+
+        <!-- Создать чат -->
+        <button mat-stroked-button color="accent"
+                (click)="createChat()"
+                [disabled]="isProcessing || ticket?.isChatCreated"
+                *ngIf="ticket?.status !== 'Resolved' && ticket?.status !== 'Closed'">
+          <mat-icon>chat</mat-icon>
+          Создать чат
+        </button>
+
+        <button mat-stroked-button color="primary"
+                (click)="addParticipant()"
+                [disabled]="!ticket?.isChatCreated"
+                *ngIf="ticket?.isChatCreated">
+          <mat-icon>person_add</mat-icon>
+          Добавить участника
+        </button>
+
+        <button mat-raised-button color="accent"
+                (click)="resolveTicket()"
+                [disabled]="isProcessing || ticket?.status === 'Resolved'"
+                *ngIf="ticket?.status !== 'Resolved' && ticket?.status !== 'Closed'">
+          <mat-icon>check_circle</mat-icon>
+          Решить обращение
+        </button>
+
+        <button mat-raised-button color="warn"
+                (click)="closeTicket()"
+                [disabled]="isProcessing">
+          <mat-icon>lock</mat-icon>
+          Закрыть
+        </button>
+
+        <button mat-raised-button color="primary"
+                (click)="goToChat()"
+                *ngIf="ticket?.isChatCreated && ticket?.chatRoomId">
+          <mat-icon>chat</mat-icon>
+          Перейти в чат
+        </button>
+      </div>
+    </div>
+
+    <div class="add-participant-dialog" *ngIf="showParticipantDialog">
+      <mat-divider></mat-divider>
+      <h4>Добавить участника в чат</h4>
+      <div class="participant-form">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Выберите пользователя</mat-label>
+          <mat-select [(value)]="selectedUserId">
+            <mat-option *ngFor="let user of availableUsers" [value]="user.id">
+              {{ user.login }} ({{ user.role }})
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <div class="participant-actions">
+          <button mat-button (click)="showParticipantDialog = false">Отмена</button>
+          <button mat-raised-button color="primary" (click)="confirmAddParticipant()" [disabled]="!selectedUserId">
+            Добавить
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+</div>

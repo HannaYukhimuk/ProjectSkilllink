@@ -1,0 +1,59 @@
+<div class="chat-window">
+  <!-- Header -->
+  <mat-toolbar color="primary" class="chat-header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="chat-header-info">
+      <span>{{ otherUserName || ('chat.loading' | translate) }}</span>
+      <span class="assignment-title">{{ assignmentTitle || '' }}</span>
+    </div>
+    <div class="typing-indicator" *ngIf="isTyping">
+      <span>{{ 'chat.typing' | translate }}</span>
+    </div>
+  </mat-toolbar>
+
+  <!-- Messages area -->
+  <div class="messages-container" #messagesContainer>
+    <div *ngIf="isLoadingMessages" class="loading-messages">
+      <mat-spinner diameter="30"></mat-spinner>
+    </div>
+
+    <div *ngIf="!isLoadingMessages && messages.length === 0" class="empty-messages">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <p>{{ 'chat.start_conversation' | translate }}</p>
+      <p class="hint">{{ 'chat.first_message' | translate }}</p>
+    </div>
+
+    <div *ngFor="let message of messages" class="message-item" [class.own-message]="message.senderId === currentUserId">
+      <div class="message-bubble">
+        <div class="message-sender" *ngIf="message.senderId !== currentUserId">
+          {{ message.senderName || message.senderLogin }}
+        </div>
+        <div class="message-text">{{ message.content }}</div>
+        <div class="message-time">
+          {{ message.sentAt | date:'HH:mm' }}
+          <mat-icon *ngIf="message.senderId === currentUserId && message.status === 'Read'" class="read-icon">done_all</mat-icon>
+          <mat-icon *ngIf="message.senderId === currentUserId && message.status === 'Delivered'" class="read-icon">done</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input area -->
+  <div class="message-input-area">
+    <form [formGroup]="messageForm" (ngSubmit)="sendMessage()" style="display: flex; gap: 12px; width: 100%;">
+      <mat-form-field appearance="outline" class="message-input">
+        <mat-label>{{ 'chat.type_message' | translate }}</mat-label>
+        <textarea matInput formControlName="content" rows="2"
+                  (keydown.enter)="onEnterPress($any($event))"
+                  (focus)="onTypingStart()"
+                  (blur)="onTypingStop()"></textarea>
+      </mat-form-field>
+      <button mat-raised-button color="primary" type="submit" [disabled]="!messageForm.valid || isSending">
+        <mat-icon>send</mat-icon>
+        {{ 'chat.send' | translate }}
+      </button>
+    </form>
+  </div>
+</div>

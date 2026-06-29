@@ -1,0 +1,57 @@
+<div class="about-container">
+  <div class="about-hero">
+    <h1>{{ 'about.title' | translate }}</h1>
+    <p>{{ 'about.subtitle' | translate }}</p>
+  </div>
+
+  <div class="about-content">
+    <mat-card>
+      <mat-card-content>
+        <h2>
+          <mat-icon>visibility</mat-icon>
+          {{ 'about.mission_title' | translate }}
+        </h2>
+        <p>{{ 'about.mission_text' | translate }}</p>
+        <p>{{ 'about.mission_text_2' | translate }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="features-grid">
+      <mat-card>
+        <mat-icon>psychology</mat-icon>
+        <h3>{{ 'about.feature_skills_title' | translate }}</h3>
+        <p>{{ 'about.feature_skills_desc' | translate }}</p>
+      </mat-card>
+
+      <mat-card>
+        <mat-icon>search</mat-icon>
+        <h3>{{ 'about.feature_smart_title' | translate }}</h3>
+        <p>{{ 'about.feature_smart_desc' | translate }}</p>
+      </mat-card>
+
+      <mat-card>
+        <mat-icon>verified</mat-icon>
+        <h3>{{ 'about.feature_verification_title' | translate }}</h3>
+        <p>{{ 'about.feature_verification_desc' | translate }}</p>
+      </mat-card>
+
+      <mat-card>
+        <mat-icon>paid</mat-icon>
+        <h3>{{ 'about.feature_transparency_title' | translate }}</h3>
+        <p>{{ 'about.feature_transparency_desc' | translate }}</p>
+      </mat-card>
+    </div>
+
+    <mat-card class="contact-card">
+      <mat-card-content>
+        <h2>
+          <mat-icon>contact_support</mat-icon>
+          {{ 'about.contacts_title' | translate }}
+        </h2>
+        <p><strong>{{ 'about.email' | translate }}:</strong> <a href="mailto:support@skilllink.com">support&#64;skilllink.com</a></p>
+        <p><strong>Telegram:</strong> <a href="https://t.me/skilllink" target="_blank">&#64;skilllink</a></p>
+        <p><strong>GitHub:</strong> <a href="https://github.com/skilllink" target="_blank">github.com/skilllink</a></p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

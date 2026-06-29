@@ -1,0 +1,37 @@
+.certificates-container {
+  animation: fadeIn 0.3s ease-out;
+}
+
+mat-card-header {
+  margin-bottom: 24px;
+
+  mat-icon {
+    margin-right: 8px;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.certificates-table {
+  width: 100%;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    color: #667eea;
+  }
+}
+
+.stat-card {
+  .stat-value {
+    &.pending { color: #ff9800; }
+    &.approved { color: #4caf50; }
+    &.rejected { color: #f44336; }
+  }
+}

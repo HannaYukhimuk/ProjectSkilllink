@@ -1,0 +1,154 @@
+.review-dialog {
+  min-width: 500px;
+  max-width: 700px;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: #333;
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin: 16px 0;
+  color: #555;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #e3f2fd;
+  border-radius: 8px;
+  margin: 16px 0;
+
+  mat-icon {
+    color: #1976d2;
+  }
+}
+
+.info-row {
+  display: flex;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+
+  .label {
+    width: 120px;
+    color: #666;
+  }
+
+  .value {
+    flex: 1;
+    color: #333;
+    font-weight: 500;
+  }
+}
+
+.file-preview {
+  .image-preview {
+    text-align: center;
+    margin: 16px 0;
+
+    img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+  }
+
+  .pdf-preview {
+    text-align: center;
+    padding: 20px;
+    background: #f5f5f5;
+    border-radius: 8px;
+
+    .pdf-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      color: #f44336;
+    }
+
+    p {
+      margin: 8px 0 0;
+      color: #666;
+    }
+  }
+
+  .preview-actions {
+    margin-top: 16px;
+    text-align: center;
+  }
+}
+
+.credential-check {
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.decision-form {
+  margin-top: 16px;
+
+  .decision-buttons {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+
+    button {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+    }
+  }
+
+  .reject-form {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+
+    .full-width {
+      width: 100%;
+    }
+
+    .reject-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .review-dialog {
+    min-width: 90%;
+    max-width: 90%;
+  }
+
+  .info-row {
+    flex-direction: column;
+
+    .label {
+      width: auto;
+      margin-bottom: 4px;
+    }
+  }
+
+  .decision-buttons {
+    flex-direction: column;
+  }
+}

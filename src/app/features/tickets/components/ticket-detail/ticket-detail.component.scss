@@ -1,0 +1,273 @@
+.ticket-detail-container {
+  max-width: 1000px;
+  margin: 80px auto 40px;
+  padding: 20px;
+}
+
+.back-btn {
+  margin-bottom: 20px;
+}
+
+.ticket-header {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.ticket-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  mat-icon {
+    color: white;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  &.Complaint { background: linear-gradient(135deg, #f44336, #d32f2f); }
+  &.Question { background: linear-gradient(135deg, #2196f3, #1976d2); }
+  &.Suggestion { background: linear-gradient(135deg, #4caf50, #388e3c); }
+  &.Technical { background: linear-gradient(135deg, #ff9800, #f57c00); }
+  &.Other { background: linear-gradient(135deg, #9c27b0, #7b1fa2); }
+}
+
+.ticket-title {
+  flex: 1;
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 24px;
+    color: #333;
+  }
+
+  .ticket-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+
+    mat-chip {
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        margin-right: 4px;
+      }
+    }
+
+    .date {
+      font-size: 13px;
+      color: #999;
+    }
+  }
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  margin: 20px 0;
+
+  mat-icon {
+    color: #667eea;
+  }
+}
+
+.message-section {
+  margin: 20px 0;
+
+  h3 {
+    margin: 0 0 12px;
+    color: #333;
+  }
+
+  .message-content {
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+    line-height: 1.6;
+    color: #555;
+    white-space: pre-wrap;
+  }
+}
+
+.admin-panel {
+  margin: 20px 0;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+
+  h3, h4 {
+    margin: 0 0 16px;
+    color: #333;
+  }
+
+  .admin-action {
+    margin-bottom: 16px;
+  }
+
+  .assigned-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #e3f2fd;
+    border-radius: 8px;
+    margin-bottom: 16px;
+
+    mat-icon {
+      color: #2196f3;
+    }
+  }
+
+  .resolution-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .chat-actions, .participants-actions {
+    margin-top: 20px;
+  }
+
+  .participants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .add-participant {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .half-width {
+      flex: 1;
+    }
+  }
+}
+
+.admin-response-section {
+  margin: 20px 0;
+
+  h3 {
+    margin: 0 0 16px;
+    color: #333;
+  }
+
+  .admin-response-content {
+    padding: 16px;
+    background: #e8f5e9;
+    border-radius: 8px;
+
+    .response-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #c8e6c9;
+
+      mat-icon {
+        color: #4caf50;
+      }
+
+      .response-date {
+        margin-left: auto;
+        font-size: 12px;
+        color: #666;
+      }
+    }
+
+    .response-message {
+      line-height: 1.6;
+      color: #333;
+      white-space: pre-wrap;
+    }
+  }
+}
+
+.comments-section {
+  margin: 20px 0;
+
+  h3 {
+    margin: 0 0 16px;
+    color: #333;
+  }
+
+  .comment-item {
+    padding: 16px;
+    margin-bottom: 12px;
+    background: #f5f5f5;
+    border-radius: 8px;
+
+    &.admin-comment {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+    }
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e0e0e0;
+
+      mat-icon {
+        color: #667eea;
+      }
+
+      .comment-author {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .comment-date {
+        margin-left: auto;
+        font-size: 12px;
+        color: #999;
+      }
+    }
+
+    .comment-message {
+      line-height: 1.5;
+      color: #555;
+      white-space: pre-wrap;
+    }
+  }
+}
+
+.add-comment-section {
+  margin-top: 20px;
+
+  h3 {
+    margin: 0 0 16px;
+    color: #333;
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.loading-spinner {
+  text-align: center;
+  padding: 100px 20px;
+
+  p {
+    margin-top: 20px;
+    color: #999;
+  }
+}

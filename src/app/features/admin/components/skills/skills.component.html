@@ -1,0 +1,175 @@
+<div class="skills-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>psychology</mat-icon>
+        Управление навыками
+      </mat-card-title>
+      <mat-card-subtitle>
+        Создание, редактирование и управление навыками платформы
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Статистика -->
+      <div class="stats-cards" *ngIf="!isLoading">
+        <div class="stat-card">
+          <div class="stat-value">{{ totalSkills }}</div>
+          <div class="stat-label">Всего навыков</div>
+        </div>
+        <div class="stat-card active">
+          <div class="stat-value">{{ activeSkills }}</div>
+          <div class="stat-label">Активных</div>
+        </div>
+        <div class="stat-card categories">
+          <div class="stat-value">{{ categoriesCount }}</div>
+          <div class="stat-label">Категорий</div>
+        </div>
+        <div class="stat-card popular">
+          <div class="stat-value">{{ totalUsersWithSkills }}</div>
+          <div class="stat-label">Пользователей с навыками</div>
+        </div>
+      </div>
+
+      <!-- Фильтры -->
+      <div class="filters">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Поиск</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="По названию, категории или описанию">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="category-filter">
+          <mat-label>Категория</mat-label>
+          <mat-select [(value)]="selectedCategory" (selectionChange)="filterByCategory($event.value)">
+            <mat-option value="">Все категории</mat-option>
+            <mat-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="status-filter">
+          <mat-label>Статус</mat-label>
+          <mat-select [(value)]="selectedStatus" (selectionChange)="filterByStatus($event.value)">
+            <mat-option value="">Все</mat-option>
+            <mat-option value="true">Активные</mat-option>
+            <mat-option value="false">Неактивные</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="createSkill()">
+          <mat-icon>add</mat-icon>
+          Создать навык
+        </button>
+
+        <button mat-stroked-button color="primary" (click)="refresh()">
+          <mat-icon>refresh</mat-icon>
+          Обновить
+        </button>
+      </div>
+
+      <!-- Таблица навыков -->
+      <div class="table-container" *ngIf="!isLoading; else loading">
+        <mat-progress-bar mode="indeterminate" *ngIf="isTableLoading"></mat-progress-bar>
+
+        <table mat-table [dataSource]="dataSource" matSort (matSortChange)="sortData($event)" class="skills-table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Навык</th>
+            <td mat-cell *matCellDef="let skill">
+              <div class="skill-cell">
+                <div class="skill-icon" [style.background]="getIconColor(skill.category)">
+                  <mat-icon>{{ skill.icon || getDefaultIcon(skill.category) }}</mat-icon>
+                </div>
+                <div>
+                  <div class="skill-name">{{ skill.name }}</div>
+                  <div class="skill-description" *ngIf="skill.description">
+                    {{ skill.description | slice:0:60 }}{{ skill.description.length > 60 ? '...' : '' }}
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Категория</th>
+            <td mat-cell *matCellDef="let skill">
+              <mat-chip [color]="getCategoryColor(skill.category)" selected>
+                {{ skill.category }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="usersCount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Пользователей</th>
+            <td mat-cell *matCellDef="let skill">
+              <div class="count-badge">
+                <mat-icon>people</mat-icon>
+                {{ skill.usersCount }}
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="assignmentsCount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Заданий</th>
+            <td mat-cell *matCellDef="let skill">
+              <div class="count-badge">
+                <mat-icon>work</mat-icon>
+                {{ skill.assignmentsCount }}
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Статус</th>
+            <td mat-cell *matCellDef="let skill">
+              <mat-chip [color]="skill.isActive ? 'primary' : 'warn'" selected>
+                {{ skill.isActive ? 'Активен' : 'Неактивен' }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Дата создания</th>
+            <td mat-cell *matCellDef="let skill">
+              {{ skill.createdAt | date:'dd.MM.yyyy' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Действия</th>
+            <td mat-cell *matCellDef="let skill">
+              <button mat-icon-button color="primary" (click)="editSkill(skill)" matTooltip="Редактировать">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button [color]="skill.isActive ? 'warn' : 'primary'"
+                      (click)="toggleSkillStatus(skill)"
+                      [matTooltip]="skill.isActive ? 'Деактивировать' : 'Активировать'">
+                <mat-icon>{{ skill.isActive ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteSkill(skill)" matTooltip="Удалить"
+                      *ngIf="skill.usersCount === 0 && skill.assignmentsCount === 0">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]"
+                       [pageSize]="pageSize"
+                       [length]="totalSkills"
+                       (page)="onPageChange($event)"
+                       showFirstLastButtons>
+        </mat-paginator>
+      </div>
+
+      <ng-template #loading>
+        <div class="loading-spinner">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Загрузка навыков...</p>
+        </div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+</div>

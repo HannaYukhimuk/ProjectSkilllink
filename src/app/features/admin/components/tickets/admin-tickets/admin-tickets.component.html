@@ -1,0 +1,197 @@
+<div class="admin-container">
+  <mat-sidenav-container>
+    <mat-sidenav #sidenav mode="side" opened class="admin-sidenav">
+      <mat-nav-list>
+        <a mat-list-item routerLink="/admin" routerLinkActive="active">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>{{ 'admin.dashboard' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/topics" routerLinkActive="active">
+          <mat-icon matListItemIcon>category</mat-icon>
+          <span matListItemTitle>{{ 'admin.topics' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/users" routerLinkActive="active">
+          <mat-icon matListItemIcon>people</mat-icon>
+          <span matListItemTitle>{{ 'admin.users' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/skills" routerLinkActive="active">
+          <mat-icon matListItemIcon>psychology</mat-icon>
+          <span matListItemTitle>{{ 'admin.skills' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/assignments" routerLinkActive="active">
+          <mat-icon matListItemIcon>work</mat-icon>
+          <span matListItemTitle>{{ 'admin.assignments' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/certificates" routerLinkActive="active">
+          <mat-icon matListItemIcon>verified</mat-icon>
+          <span matListItemTitle>{{ 'admin.certificates' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/app-reviews" routerLinkActive="active">
+          <mat-icon matListItemIcon>rate_review</mat-icon>
+          <span matListItemTitle>{{ 'admin.reviews' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/tickets" routerLinkActive="active">
+          <mat-icon matListItemIcon>support_agent</mat-icon>
+          <span matListItemTitle>{{ 'admin.user_tickets' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/statistics-access" routerLinkActive="active">
+          <mat-icon matListItemIcon>analytics</mat-icon>
+          <span matListItemTitle>{{ 'admin.statistics_access' | translate }}</span>
+        </a>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="admin-content">
+      <div class="content-wrapper">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>support_agent</mat-icon>
+              Управление обращениями
+            </mat-card-title>
+            <mat-card-subtitle>
+              Просмотр и обработка обращений пользователей
+            </mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <mat-tab-group (selectedTabChange)="onTabChange($event)">
+              <mat-tab label="Открытые">
+                <div class="table-container" *ngIf="!isLoadingOpen; else loading">
+                  <table mat-table [dataSource]="openDataSource" class="tickets-table">
+                    <ng-container matColumnDef="createdAt">
+                      <th mat-header-cell *matHeaderCellDef>Дата</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.createdAt | date:'dd.MM.yyyy' }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="user">
+                      <th mat-header-cell *matHeaderCellDef>Пользователь</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.userLogin }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="type">
+                      <th mat-header-cell *matHeaderCellDef>Тип</th>
+                      <td mat-cell *matCellDef="let ticket">
+                        <mat-chip [color]="getTypeColor(ticket.type)" size="small">
+                          {{ getTypeText(ticket.type) }}
+                        </mat-chip>
+                      </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="priority">
+                      <th mat-header-cell *matHeaderCellDef>Приоритет</th>
+                      <td mat-cell *matCellDef="let ticket">
+                        <mat-chip [color]="getPriorityColor(ticket.priority)" size="small">
+                          {{ getPriorityText(ticket.priority) }}
+                        </mat-chip>
+                      </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="title">
+                      <th mat-header-cell *matHeaderCellDef>Тема</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.title }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                      <th mat-header-cell *matHeaderCellDef>Действия</th>
+                      <td mat-cell *matCellDef="let ticket">
+                        <button mat-icon-button color="primary" (click)="openTicket(ticket)" matTooltip="Обработать">
+                          <mat-icon>visibility</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                  </table>
+                </div>
+              </mat-tab>
+
+              <mat-tab label="В работе">
+                <div class="table-container" *ngIf="!isLoadingProgress; else loading">
+                  <table mat-table [dataSource]="progressDataSource" class="tickets-table">
+                    <ng-container matColumnDef="createdAt">
+                      <th mat-header-cell *matHeaderCellDef>Дата</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.createdAt | date:'dd.MM.yyyy' }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="user">
+                      <th mat-header-cell *matHeaderCellDef>Пользователь</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.userLogin }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="type">
+                      <th mat-header-cell *matHeaderCellDef>Тип</th>
+                      <td mat-cell *matCellDef="let ticket">
+                        <mat-chip [color]="getTypeColor(ticket.type)" size="small">
+                          {{ getTypeText(ticket.type) }}
+                        </mat-chip>
+                      </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="assignedTo">
+                      <th mat-header-cell *matHeaderCellDef>Админ</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.assignedToAdminLogin || '—' }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                      <th mat-header-cell *matHeaderCellDef>Действия</th>
+                      <td mat-cell *matCellDef="let ticket">
+                        <button mat-icon-button color="primary" (click)="openTicket(ticket)" matTooltip="Продолжить">
+                          <mat-icon>visibility</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="progressColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: progressColumns;"></tr>
+                  </table>
+                </div>
+              </mat-tab>
+
+              <mat-tab label="Решённые">
+                <div class="table-container" *ngIf="!isLoadingResolved; else loading">
+                  <table mat-table [dataSource]="resolvedDataSource" class="tickets-table">
+                    <ng-container matColumnDef="createdAt">
+                      <th mat-header-cell *matHeaderCellDef>Дата</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.createdAt | date:'dd.MM.yyyy' }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="user">
+                      <th mat-header-cell *matHeaderCellDef>Пользователь</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.userLogin }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="resolvedAt">
+                      <th mat-header-cell *matHeaderCellDef>Решено</th>
+                      <td mat-cell *matCellDef="let ticket">{{ ticket.resolvedAt | date:'dd.MM.yyyy' }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                      <th mat-header-cell *matHeaderCellDef>Действия</th>
+                      <td mat-cell *matCellDef="let ticket">
+                        <button mat-icon-button color="primary" (click)="openTicket(ticket)" matTooltip="Просмотр">
+                          <mat-icon>visibility</mat-icon>
+                        </button>
+                      </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="resolvedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: resolvedColumns;"></tr>
+                  </table>
+                </div>
+              </mat-tab>
+            </mat-tab-group>
+
+            <ng-template #loading>
+              <div class="loading-spinner">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p>Загрузка...</p>
+              </div>
+            </ng-template>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

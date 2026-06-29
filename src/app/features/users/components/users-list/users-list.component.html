@@ -1,0 +1,140 @@
+<div class="users-list-container">
+  <div class="page-header">
+    <h1>
+      <mat-icon>people</mat-icon>
+      {{ 'users.title' | translate }}
+    </h1>
+    <p class="subtitle">{{ 'users.subtitle' | translate }}</p>
+  </div>
+
+  <!-- Фильтры -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>{{ 'users.search' | translate }}</mat-label>
+          <input matInput [formControl]="searchControl" [placeholder]="'users.search_placeholder' | translate">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="role-filter">
+          <mat-label>{{ 'users.role' | translate }}</mat-label>
+          <mat-select [formControl]="roleControl">
+            <mat-option value="">{{ 'users.all_roles' | translate }}</mat-option>
+            <mat-option value="Worker">{{ 'users.customers' | translate }}</mat-option>
+            <mat-option value="User">{{ 'users.executors' | translate }}</mat-option>
+            <mat-option value="Admin">{{ 'users.admins' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="sort-filter">
+          <mat-label>{{ 'users.sort' | translate }}</mat-label>
+          <mat-select [formControl]="sortControl">
+            <mat-option value="rating_desc">{{ 'users.sort_rating_high' | translate }}</mat-option>
+            <mat-option value="rating_asc">{{ 'users.sort_rating_low' | translate }}</mat-option>
+            <mat-option value="tasks_desc">{{ 'users.sort_tasks' | translate }}</mat-option>
+            <mat-option value="joined_desc">{{ 'users.sort_new' | translate }}</mat-option>
+            <mat-option value="login_asc">{{ 'users.sort_name' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Результаты -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-state">
+    <mat-icon>error_outline</mat-icon>
+    <h2>{{ 'users.error_title' | translate }}</h2>
+    <p>{{ errorMessage }}</p>
+    <button mat-raised-button color="primary" (click)="loadUsers()">
+      <mat-icon>refresh</mat-icon>
+      {{ 'users.try_again' | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage && users.length === 0" class="empty-state">
+    <mat-icon>people_outline</mat-icon>
+    <h2>{{ 'users.no_users' | translate }}</h2>
+    <p>{{ 'users.no_users_hint' | translate }}</p>
+  </div>
+
+  <div class="users-grid" *ngIf="!isLoading && !errorMessage && users.length > 0">
+    <mat-card *ngFor="let user of users" class="user-card" (click)="viewProfile(user.id)">
+      <div class="card-header">
+        <div class="avatar">
+          <img [src]="user.profile?.avatarUrl || '/assets/default-avatar.svg'"
+               [alt]="user.login"
+               (error)="onImageError($event)">
+        </div>
+        <div class="user-info">
+          <h3>{{ user.profile?.fullName || user.login }}</h3>
+          <span class="role-badge" [class]="user.role.toLowerCase()">
+                {{ getRoleName(user.role) }}
+              </span>
+        </div>
+      </div>
+
+      <div class="card-content">
+        <div class="email" *ngIf="user.email">
+          <mat-icon>email</mat-icon>
+          <span>{{ user.email }}</span>
+        </div>
+
+        <div class="profession" *ngIf="user.profile?.profession || user.profile?.company">
+          <mat-icon>work</mat-icon>
+          <span>{{ user.profile?.profession || user.profile?.company }}</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <app-rating-display [rating]="user.stats?.averageRating || 0"
+                                [showCount]="false"
+                                size="small">
+            </app-rating-display>
+          </div>
+          <div class="stat">
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ user.stats?.completedTasks || 0 }} {{ 'users.tasks' | translate }}</span>
+          </div>
+          <div class="stat" *ngIf="user.stats?.totalLikes">
+            <mat-icon>favorite</mat-icon>
+            <span>{{ user.stats?.totalLikes }} {{ 'users.likes' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="skills" *ngIf="user.skills?.length">
+          <mat-chip *ngFor="let skill of user.skills.slice(0, 3)" size="small" color="primary" selected>
+            {{ skill }}
+          </mat-chip>
+          <span *ngIf="user.skills.length > 3" class="more">+{{ user.skills.length - 3 }}</span>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="card-footer">
+        <button mat-button color="primary" (click)="$event.stopPropagation(); viewProfile(user.id)">
+          <mat-icon>visibility</mat-icon>
+          {{ 'users.view_profile' | translate }}
+        </button>
+        <button mat-button color="accent" (click)="$event.stopPropagation(); startChat(user.id)">
+          <mat-icon>chat</mat-icon>
+          {{ 'users.write_message' | translate }}
+        </button>
+      </div>
+    </mat-card>
+  </div>
+
+  <mat-paginator *ngIf="totalCount > pageSize && !errorMessage"
+                 [length]="totalCount"
+                 [pageSize]="pageSize"
+                 [pageSizeOptions]="[12, 24, 48]"
+                 (page)="onPageChange($event)"
+                 showFirstLastButtons>
+  </mat-paginator>
+</div>

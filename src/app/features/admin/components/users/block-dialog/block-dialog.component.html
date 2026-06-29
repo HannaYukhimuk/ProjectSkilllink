@@ -1,0 +1,14 @@
+<h2 mat-dialog-title>{{ data.isActive ? 'Заблокировать пользователя' : 'Разблокировать пользователя' }}</h2>
+<mat-dialog-content>
+  <p>{{ data.message }}</p>
+  <mat-form-field appearance="outline" class="full-width" *ngIf="data.isActive">
+    <mat-label>Причина блокировки (необязательно)</mat-label>
+    <textarea matInput rows="3" [(ngModel)]="reason" placeholder="Введите причину блокировки"></textarea>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Отмена</button>
+  <button mat-raised-button [color]="data.isActive ? 'warn' : 'primary'" (click)="onConfirm()">
+    {{ data.isActive ? 'Заблокировать' : 'Разблокировать' }}
+  </button>
+</mat-dialog-actions>

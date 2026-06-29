@@ -1,0 +1,139 @@
+<div class="certificate-detail-container" *ngIf="!isLoading; else loading">
+  <button mat-icon-button class="back-btn" routerLink="/profile">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+
+  <mat-card *ngIf="certificate">
+    <!-- Шапка сертификата -->
+    <div class="certificate-header" [class.approved]="certificate.status === 'Approved'"
+         [class.rejected]="certificate.status === 'Rejected'"
+         [class.pending]="certificate.status === 'Pending'">
+      <div class="certificate-icon">
+        <mat-icon>verified</mat-icon>
+      </div>
+      <div class="certificate-title">
+        <h1>{{ certificate.title }}</h1>
+        <mat-chip [color]="getStatusColor()" selected class="status-chip">
+          {{ getStatusText() }}
+        </mat-chip>
+      </div>
+    </div>
+
+    <mat-card-content>
+      <!-- Информация о сертификате -->
+      <div class="info-section">
+        <h2>
+          <mat-icon>info</mat-icon>
+          Информация о сертификате
+        </h2>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Название:</span>
+            <span class="value">{{ certificate.title }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="certificate.issuer">
+            <span class="label">Выдан:</span>
+            <span class="value">{{ certificate.issuer }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="certificate.issueDate">
+            <span class="label">Дата получения:</span>
+            <span class="value">{{ certificate.issueDate | date:'dd.MM.yyyy' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Дата подачи:</span>
+            <span class="value">{{ certificate.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          </div>
+
+          <div class="info-item" *ngIf="certificate.reviewedAt">
+            <span class="label">Дата проверки:</span>
+            <span class="value">{{ certificate.reviewedAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Причина отклонения (если есть) -->
+      <div *ngIf="certificate.status === 'Rejected' && certificate.rejectionReason" class="rejection-section">
+        <h2 class="rejection-title">
+          <mat-icon>error</mat-icon>
+          Причина отклонения
+        </h2>
+        <div class="rejection-message">
+          {{ certificate.rejectionReason }}
+        </div>
+      </div>
+
+      <mat-divider *ngIf="certificate.status === 'Rejected' && certificate.rejectionReason"></mat-divider>
+
+      <!-- Файл сертификата -->
+      <div class="file-section">
+        <h2>
+          <mat-icon>attach_file</mat-icon>
+          Файл сертификата
+        </h2>
+
+        <div class="file-preview" *ngIf="isImageFile(certificate.fileUrl); else pdfPreview">
+          <img [src]="certificate.fileUrl" [alt]="certificate.title" class="certificate-image">
+          <div class="file-actions">
+            <a mat-raised-button color="primary" [href]="certificate.fileUrl" target="_blank">
+              <mat-icon>open_in_new</mat-icon>
+              Открыть в полном размере
+            </a>
+            <a mat-stroked-button [href]="certificate.fileUrl" download>
+              <mat-icon>download</mat-icon>
+              Скачать
+            </a>
+          </div>
+        </div>
+
+        <ng-template #pdfPreview>
+          <div class="pdf-preview">
+            <div class="pdf-icon">
+              <mat-icon>picture_as_pdf</mat-icon>
+            </div>
+            <div class="pdf-info">
+              <h3>PDF документ</h3>
+              <p>Нажмите на кнопку ниже для просмотра</p>
+            </div>
+            <div class="file-actions">
+              <a mat-raised-button color="primary" [href]="certificate.fileUrl" target="_blank">
+                <mat-icon>picture_as_pdf</mat-icon>
+                Открыть PDF
+              </a>
+              <a mat-stroked-button [href]="certificate.fileUrl" download>
+                <mat-icon>download</mat-icon>
+                Скачать
+              </a>
+            </div>
+          </div>
+        </ng-template>
+      </div> <!-- Закрываем file-section -->
+
+      <mat-divider></mat-divider>
+
+      <!-- Ссылка для проверки (если есть) -->
+      <div *ngIf="certificate.credentialUrl" class="credential-section">
+        <h2>
+          <mat-icon>link</mat-icon>
+          Проверить подлинность
+        </h2>
+        <a mat-stroked-button [href]="certificate.credentialUrl" target="_blank">
+          <mat-icon>verified</mat-icon>
+          Перейти на сайт проверки
+        </a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<ng-template #loading>
+  <div class="loading-spinner">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Загрузка сертификата...</p>
+  </div>
+</ng-template>

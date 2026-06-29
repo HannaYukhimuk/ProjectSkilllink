@@ -1,0 +1,192 @@
+<div class="topics-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>category</mat-icon>
+        Управление темами
+      </mat-card-title>
+      <mat-card-subtitle>
+        Создание, редактирование и удаление тематик для заданий
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="stats-section" *ngIf="!isLoading">
+        <div class="stats-header">
+          <h3>
+            <mat-icon>insights</mat-icon>
+            Статистика использования тем
+          </h3>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stats-card popular">
+            <div class="stats-card-title">
+              <mat-icon>trending_up</mat-icon>
+              <span>Самые популярные темы</span>
+            </div>
+            <div class="stats-list">
+              <div *ngFor="let stat of popularTopics; let i = index" class="stat-item">
+                <div class="stat-rank">#{{ i + 1 }}</div>
+                <div class="stat-name">{{ stat.topicName }}</div>
+                <div class="stat-count">{{ stat.usageCount }} {{ declensionAssignments(stat.usageCount) }}</div>
+                <div class="stat-bar">
+                  <div class="stat-bar-fill" [style.width.%]="stat.percentage"></div>
+                </div>
+                <div class="stat-percent">{{ stat.percentage | number:'1.1-1' }}%</div>
+              </div>
+              <div *ngIf="popularTopics.length === 0" class="no-stats">
+                Нет данных об использовании тем
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-card unpopular">
+            <div class="stats-card-title">
+              <mat-icon>trending_down</mat-icon>
+              <span>Наименее популярные темы</span>
+            </div>
+            <div class="stats-list">
+              <div *ngFor="let stat of unpopularTopics; let i = index" class="stat-item">
+                <div class="stat-rank">#{{ i + 1 }}</div>
+                <div class="stat-name">{{ stat.topicName }}</div>
+                <div class="stat-count">{{ stat.usageCount }} {{ declensionAssignments(stat.usageCount) }}</div>
+                <div class="stat-bar">
+                  <div class="stat-bar-fill" [style.width.%]="stat.percentage"></div>
+                </div>
+                <div class="stat-percent">{{ stat.percentage | number:'1.1-1' }}%</div>
+              </div>
+              <div *ngIf="unpopularTopics.length === 0" class="no-stats">
+                Нет данных об использовании тем
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-summary">
+          <div class="summary-item">
+            <span class="summary-label">Всего тем:</span>
+            <span class="summary-value">{{ totalTopics }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Всего использований:</span>
+            <span class="summary-value">{{ totalUsage }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Средняя популярность:</span>
+            <span class="summary-value">{{ averagePopularity | number:'1.1-1' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider class="section-divider"></mat-divider>
+
+      <div class="toolbar">
+        <div class="search-container">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Поиск тем</mat-label>
+            <input matInput [(ngModel)]="searchTerm"
+                   (ngModelChange)="onSearchChange()"
+                   placeholder="Введите название темы...">
+            <mat-icon matSuffix>search</mat-icon>
+            <button *ngIf="searchTerm" matSuffix mat-icon-button (click)="clearSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+        <div class="action-buttons">
+          <button mat-stroked-button color="primary" (click)="resetSearch()" [disabled]="!searchTerm && !isSearching">
+            <mat-icon>clear</mat-icon>
+            Сбросить
+          </button>
+          <button mat-raised-button color="primary" (click)="createTopic()">
+            <mat-icon>add</mat-icon>
+            Создать тему
+          </button>
+          <button mat-stroked-button color="primary" (click)="loadTopics()" [disabled]="isLoading">
+            <mat-icon>refresh</mat-icon>
+            Обновить
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="isSearching" class="search-info">
+        <mat-icon>search</mat-icon>
+        <span>Результаты поиска: "{{ searchTerm }}"</span>
+        <span class="result-count">(найдено {{ filteredTopics.length }} тем)</span>
+      </div>
+
+      <div class="topics-tree" *ngIf="!isLoading; else loading">
+        <div *ngIf="displayedTopics.length === 0" class="empty-state">
+          <mat-icon>{{ searchTerm ? 'search_off' : 'category' }}</mat-icon>
+          <p>{{ searchTerm ? 'Ничего не найдено' : 'Нет созданных тем' }}</p>
+          <button *ngIf="searchTerm" mat-stroked-button color="primary" (click)="resetSearch()">
+            Сбросить поиск
+          </button>
+          <button *ngIf="!searchTerm" mat-stroked-button color="primary" (click)="createTopic()">
+            Создать первую тему
+          </button>
+        </div>
+
+        <div *ngFor="let topic of displayedTopics" class="topic-item">
+          <div class="topic-header">
+            <div class="topic-info">
+              <mat-icon>folder</mat-icon>
+              <div>
+                <div class="topic-name" [innerHTML]="highlightSearchTerm(topic.name)"></div>
+                <div class="topic-description" *ngIf="topic.description" [innerHTML]="highlightSearchTerm(topic.description)">
+                </div>
+                <div class="topic-meta">
+                  <span class="topic-id">ID: {{ topic.id }}</span>
+                  <span class="topic-date">Создана: {{ topic.createdAt | date:'dd.MM.yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="topic-actions">
+              <button mat-icon-button color="primary" (click)="editTopic(topic)" matTooltip="Редактировать">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteTopic(topic)" matTooltip="Удалить">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div *ngIf="topic.subTopics && topic.subTopics.length > 0" class="subtopics">
+            <div *ngFor="let subtopic of topic.subTopics" class="subtopic-item">
+              <div class="subtopic-header">
+                <div class="topic-info">
+                  <mat-icon>description</mat-icon>
+                  <div>
+                    <div class="topic-name" [innerHTML]="highlightSearchTerm(subtopic.name)"></div>
+                    <div class="topic-description" *ngIf="subtopic.description" [innerHTML]="highlightSearchTerm(subtopic.description)">
+                    </div>
+                    <div class="topic-meta">
+                      <span class="topic-id">ID: {{ subtopic.id }}</span>
+                      <span class="topic-date">Создана: {{ subtopic.createdAt | date:'dd.MM.yyyy' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="topic-actions">
+                  <button mat-icon-button color="primary" (click)="editTopic(subtopic)" matTooltip="Редактировать">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deleteTopic(subtopic)" matTooltip="Удалить">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #loading>
+        <div class="loading-spinner">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Загрузка тем...</p>
+        </div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+</div>

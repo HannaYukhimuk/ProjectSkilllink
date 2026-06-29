@@ -1,0 +1,218 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge">{{ 'home.hero_badge' | translate }}</span>
+      </div>
+      <h1 [innerHTML]="'home.hero_title' | translate"></h1>
+      <p class="hero-description">{{ 'home.hero_description' | translate }}</p>
+      <div class="hero-buttons">
+        <a mat-raised-button color="primary" routerLink="/register" class="btn-primary">
+          <mat-icon>person_add</mat-icon>
+          {{ 'home.start_btn' | translate }}
+        </a>
+        <button mat-stroked-button (click)="scrollToSection('how-it-works')" class="btn-secondary">
+          <mat-icon>help_outline</mat-icon>
+          {{ 'home.how_it_works_btn' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat" *ngIf="!stats.isLoading">
+        <div class="stat-value"><h3>{{ formatNumber(stats.activeAssignments) }}+</h3></div>
+        <p>{{ 'home.active_assignments' | translate }}</p>
+      </div>
+      <div class="stat" *ngIf="stats.isLoading">
+        <div class="stat-value"><mat-spinner diameter="30"></mat-spinner></div>
+        <p>{{ 'home.loading' | translate }}</p>
+      </div>
+
+      <div class="stat" *ngIf="!stats.isLoading">
+        <div class="stat-value"><h3>{{ formatNumber(stats.completedAssignments) }}+</h3></div>
+        <p>{{ 'home.completed_assignments' | translate }}</p>
+      </div>
+
+      <div class="stat" *ngIf="!stats.isLoading">
+        <div class="stat-value"><h3>{{ formatNumber(stats.totalUsers) }}+</h3></div>
+        <p>{{ 'home.total_users' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="hero-wave">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+        <path fill="#ffffff" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Advantages Section -->
+  <section class="advantages">
+    <div class="container">
+      <div class="section-header">
+        <h2>{{ 'home.why_choose' | translate }}</h2>
+        <p>{{ 'home.advantages_subtitle' | translate }}</p>
+      </div>
+      <div class="advantages-grid">
+        <div class="advantage-card">
+          <div class="advantage-icon"><mat-icon>psychology</mat-icon></div>
+          <h3>{{ 'advantage.skills_title' | translate }}</h3>
+          <p>{{ 'advantage.skills_desc' | translate }}</p>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-icon"><mat-icon>search</mat-icon></div>
+          <h3>{{ 'advantage.search_title' | translate }}</h3>
+          <p>{{ 'advantage.search_desc' | translate }}</p>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-icon"><mat-icon>verified</mat-icon></div>
+          <h3>{{ 'advantage.verified_title' | translate }}</h3>
+          <p>{{ 'advantage.verified_desc' | translate }}</p>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-icon"><mat-icon>paid</mat-icon></div>
+          <h3>{{ 'advantage.paid_title' | translate }}</h3>
+          <p>{{ 'advantage.paid_desc' | translate }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how-it-works" class="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <h2>{{ 'home.how_it_works_title' | translate }}</h2>
+        <p>{{ 'home.how_it_works_subtitle' | translate }}</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-icon"><mat-icon>assignment</mat-icon></div>
+          <h3>{{ 'home.step1_title' | translate }}</h3>
+          <p>{{ 'home.step1_desc' | translate }}</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-icon"><mat-icon>people</mat-icon></div>
+          <h3>{{ 'home.step2_title' | translate }}</h3>
+          <p>{{ 'home.step2_desc' | translate }}</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-icon"><mat-icon>verified</mat-icon></div>
+          <h3>{{ 'home.step3_title' | translate }}</h3>
+          <p>{{ 'home.step3_desc' | translate }}</p>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-icon"><mat-icon>paid</mat-icon></div>
+          <h3>{{ 'home.step4_title' | translate }}</h3>
+          <p>{{ 'home.step4_desc' | translate }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="categories">
+    <div class="container">
+      <div class="section-header">
+        <h2>{{ 'home.popular_categories' | translate }}</h2>
+        <p>{{ 'home.popular_categories_subtitle' | translate }}</p>
+      </div>
+
+      <div *ngIf="categoriesLoading" class="categories-skeleton">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]">
+          <div class="skeleton-icon"></div>
+          <div class="skeleton-title"></div>
+          <div class="skeleton-text"></div>
+        </div>
+      </div>
+
+      <div class="category-grid" *ngIf="!categoriesLoading">
+        <mat-card class="category-card" *ngFor="let category of categories" [style.border-top-color]="category.color">
+          <div class="category-icon" [style.background]="category.color">
+            <mat-icon>{{ category.icon }}</mat-icon>
+          </div>
+          <h3>{{ category.name }}</h3>
+          <p>{{ category.description }}</p>
+          <button mat-button color="primary" class="category-btn" routerLink="/register">
+            {{ 'home.find_specialist' | translate }}
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </mat-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews Section -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <h2>{{ 'home.what_users_say' | translate }}</h2>
+        <p>{{ 'home.reviews_subtitle' | translate }}</p>
+      </div>
+
+      <div *ngIf="reviewsLoading" class="testimonials-skeleton">
+        <div class="skeleton-testimonial" *ngFor="let i of [1,2,3]">
+          <div class="skeleton-avatar"></div>
+          <div class="skeleton-name"></div>
+          <div class="skeleton-stars"></div>
+          <div class="skeleton-text"></div>
+        </div>
+      </div>
+
+      <div class="testimonials-grid" *ngIf="!reviewsLoading && reviews.length > 0">
+        <div class="testimonial-card" *ngFor="let review of reviews">
+          <div class="testimonial-content">
+            <mat-icon class="quote-icon">format_quote</mat-icon>
+            <p>{{ review.comment | slice:0:150 }}{{ review.comment.length > 150 ? '...' : '' }}</p>
+            <div class="testimonial-stars">
+              <mat-icon *ngFor="let star of getRatingStars(review.grade)"
+                        [class.filled]="star === 'star'"
+                        [class.half]="star === 'star_half'">
+                {{ star }}
+              </mat-icon>
+            </div>
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar" [style.background]="'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'">
+              {{ review.authorLogin.charAt(0).toUpperCase() }}
+            </div>
+            <div class="author-info">
+              <h4>{{ review.authorLogin }}</h4>
+              <p>Пользователь SkillLink</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!reviewsLoading && reviews.length === 0" class="no-reviews">
+        <mat-icon>chat_bubble_outline</mat-icon>
+        <p>{{ 'home.no_reviews' | translate }}</p>
+        <button mat-stroked-button color="primary" routerLink="/app-reviews">
+          {{ 'home.leave_review_first' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta">
+    <div class="cta-content">
+      <h2>{{ 'home.ready_to_start' | translate }}</h2>
+      <p>{{ 'home.ready_description' | translate }}</p>
+      <div class="cta-buttons">
+        <a mat-raised-button color="accent" routerLink="/register" class="cta-primary">
+          {{ 'home.register_free' | translate }}
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
+        <a mat-stroked-button routerLink="/login" class="cta-secondary">
+          {{ 'home.login_account' | translate }}
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

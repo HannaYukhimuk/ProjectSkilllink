@@ -1,0 +1,193 @@
+<div class="app-reviews-container">
+  <div class="page-header">
+    <h1>
+      <mat-icon>star</mat-icon>
+      {{ 'app_reviews.title' | translate }}
+    </h1>
+    <p class="subtitle">{{ 'app_reviews.subtitle' | translate }}</p>
+  </div>
+
+  <div class="reviews-layout">
+    <!-- Левая колонка - форма отзыва -->
+    <div class="review-form-sidebar">
+      <mat-card class="stats-card">
+        <mat-card-content>
+          <div class="overall-rating">
+            <div class="rating-number">{{ averageRating.toFixed(1) }}</div>
+            <app-rating-display [rating]="averageRating" [showCount]="false" size="large"></app-rating-display>
+            <div class="rating-count">{{ 'app_reviews.based_on' | translate }} {{ totalReviews }} {{ 'app_reviews.reviews_count' | translate }}</div>
+          </div>
+
+          <div class="rating-distribution">
+            <div *ngFor="let star of [5,4,3,2,1]" class="rating-row">
+              <span class="star-label">{{ star }}</span>
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="getPercentage(star)"></div>
+              </div>
+              <span class="star-count">{{ distribution[star] || 0 }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="form-card" *ngIf="canWriteReview && isAuthenticated">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>rate_review</mat-icon>
+            {{ 'app_reviews.leave_review' | translate }}
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+            <div class="rating-input">
+              <span class="label">{{ 'app_reviews.your_rating' | translate }}:</span>
+              <div class="stars">
+                <mat-icon *ngFor="let star of [1,2,3,4,5]"
+                          (click)="setRating(star)"
+                          [class.filled]="star <= formRating"
+                          class="star">
+                  {{ star <= formRating ? 'star' : 'star_border' }}
+                </mat-icon>
+              </div>
+              <div *ngIf="ratingError" class="error-message">
+                <mat-icon>error</mat-icon>
+                <span>{{ 'app_reviews.rating_error' | translate }}</span>
+              </div>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>{{ 'app_reviews.your_review' | translate }} *</mat-label>
+              <textarea matInput formControlName="comment" rows="4"
+                        [placeholder]="'app_reviews.review_placeholder' | translate"></textarea>
+              <mat-error *ngIf="reviewForm.get('comment')?.hasError('required')">
+                {{ 'app_reviews.review_required' | translate }}
+              </mat-error>
+              <mat-error *ngIf="reviewForm.get('comment')?.hasError('minlength')">
+                {{ 'app_reviews.review_minlength' | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>{{ 'app_reviews.pros' | translate }}</mat-label>
+              <textarea matInput formControlName="pros" rows="2"
+                        [placeholder]="'app_reviews.pros_placeholder' | translate"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>{{ 'app_reviews.cons' | translate }}</mat-label>
+              <textarea matInput formControlName="cons" rows="2"
+                        [placeholder]="'app_reviews.cons_placeholder' | translate"></textarea>
+            </mat-form-field>
+
+            <div class="form-actions">
+              <button mat-raised-button color="primary" type="submit" [disabled]="reviewForm.invalid || isSubmitting">
+                <mat-spinner diameter="20" *ngIf="isSubmitting"></mat-spinner>
+                <span *ngIf="!isSubmitting">{{ 'app_reviews.submit' | translate }}</span>
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <div *ngIf="!isAuthenticated" class="login-prompt">
+        <mat-card>
+          <mat-card-content>
+            <mat-icon>lock</mat-icon>
+            <p>{{ 'app_reviews.login_to_review' | translate }}</p>
+            <button mat-raised-button color="primary" routerLink="/login">{{ 'nav.login' | translate }}</button>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Правая колонка - список отзывов -->
+    <div class="reviews-list-sidebar">
+      <mat-card>
+        <mat-tab-group>
+          <mat-tab [label]="'app_reviews.all_reviews' | translate">
+            <div class="reviews-list">
+              <div *ngIf="isLoadingReviews" class="loading">
+                <mat-spinner diameter="30"></mat-spinner>
+              </div>
+
+              <div *ngIf="!isLoadingReviews && approvedReviews.length === 0" class="empty">
+                <mat-icon>chat_bubble_outline</mat-icon>
+                <p>{{ 'app_reviews.no_reviews' | translate }}</p>
+                <p class="hint">{{ 'app_reviews.be_first' | translate }}</p>
+              </div>
+
+              <div *ngFor="let review of approvedReviews" class="review-card">
+                <div class="review-header">
+                  <div class="reviewer">
+                    <div class="reviewer-avatar">
+                      {{ review.authorLogin.charAt(0).toUpperCase() }}
+                    </div>
+                    <div>
+                      <div class="reviewer-name">{{ review.authorLogin }}</div>
+                      <app-rating-display [rating]="review.grade" [showCount]="false" size="small"></app-rating-display>
+                    </div>
+                  </div>
+                  <div class="review-date">{{ review.createdAt | date:'dd.MM.yyyy' }}</div>
+                </div>
+
+                <div class="review-content">
+                  <p>{{ review.comment }}</p>
+
+                  <div *ngIf="review.pros" class="review-pros">
+                    <mat-icon>thumb_up</mat-icon>
+                    <span><strong>{{ 'app_reviews.liked' | translate }}:</strong> {{ review.pros }}</span>
+                  </div>
+
+                  <div *ngIf="review.cons" class="review-cons">
+                    <mat-icon>thumb_down</mat-icon>
+                    <span><strong>{{ 'app_reviews.improve' | translate }}:</strong> {{ review.cons }}</span>
+                  </div>
+                </div>
+
+                <div class="review-footer">
+                  <button mat-button
+                          (click)="markHelpful(review)"
+                          [class.helpful]="review.isHelpfulByUser"
+                          [disabled]="!isAuthenticated">
+                    <mat-icon>thumb_up</mat-icon>
+                    <span>{{ 'app_reviews.helpful' | translate }} ({{ review.helpfulCount }})</span>
+                  </button>
+                </div>
+
+                <mat-divider></mat-divider>
+              </div>
+            </div>
+          </mat-tab>
+
+          <mat-tab [label]="'app_reviews.my_reviews' | translate" *ngIf="hasUserReviews">
+            <div class="reviews-list">
+              <div *ngFor="let review of userReviews" class="review-card">
+                <div class="review-header">
+                  <div class="reviewer">
+                    <div>
+                      <div class="reviewer-name">{{ 'app_reviews.your_review_title' | translate }}</div>
+                      <app-rating-display [rating]="review.grade" [showCount]="false" size="small"></app-rating-display>
+                    </div>
+                  </div>
+                  <div class="review-status">
+                    <mat-chip [color]="getStatusColor(review.status)" size="small">
+                      {{ getStatusText(review.status) }}
+                    </mat-chip>
+                  </div>
+                </div>
+
+                <div class="review-content">
+                  <p>{{ review.comment }}</p>
+                  <div *ngIf="review.rejectionReason" class="rejection-reason">
+                    <mat-icon>error</mat-icon>
+                    <span>{{ 'app_reviews.rejection_reason' | translate }}: {{ review.rejectionReason }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </mat-card>
+    </div>
+  </div>
+</div>

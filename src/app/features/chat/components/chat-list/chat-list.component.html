@@ -1,0 +1,88 @@
+<div class="chat-list-container">
+  <div class="chat-list-header">
+    <h2>
+      <mat-icon>chat</mat-icon>
+      {{ 'chat.title' | translate }}
+      <span class="chat-count" *ngIf="chatRooms.length > 0">({{ chatRooms.length }})</span>
+    </h2>
+  </div>
+
+  <div class="chat-list-search" *ngIf="chatRooms.length > 0">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>{{ 'chat.search_placeholder' | translate }}</mat-label>
+      <input matInput [(ngModel)]="searchTerm" (input)="filterChats()" [placeholder]="'chat.search_placeholder' | translate">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-spinner">
+    <mat-spinner diameter="30"></mat-spinner>
+  </div>
+
+  <div class="chat-list-content" *ngIf="!isLoading">
+    <!-- Сообщение когда нет чатов -->
+    <div *ngIf="chatRooms.length === 0" class="empty-state">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <p>{{ 'chat.no_chats' | translate }}</p>
+      <p class="hint">{{ 'chat.no_chats_hint' | translate }}</p>
+      <button mat-stroked-button color="primary" routerLink="/assignments">
+        <mat-icon>search</mat-icon>
+        {{ 'chat.find_assignments' | translate }}
+      </button>
+    </div>
+
+    <!-- Результаты поиска пусты -->
+    <div *ngIf="chatRooms.length > 0 && filteredChatRooms.length === 0" class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <p>{{ 'chat.no_results' | translate }}</p>
+      <p class="hint">{{ 'chat.no_results_hint' | translate }}</p>
+      <button mat-stroked-button color="primary" (click)="clearSearch()">
+        <mat-icon>clear</mat-icon>
+        {{ 'chat.clear_search' | translate }}
+      </button>
+    </div>
+
+    <!-- Список чатов -->
+    <a mat-list-item
+       *ngFor="let room of filteredChatRooms"
+       [routerLink]="['/chat', room.assignmentId]"
+       routerLinkActive="active"
+       class="chat-room-item"
+       (click)="onChatClick()">
+
+      <!-- Иконка чата -->
+      <div class="chat-avatar" [class.has-unread]="room.unreadCount > 0">
+        <mat-icon>work</mat-icon>
+      </div>
+
+      <!-- Информация о чате -->
+      <div class="chat-info">
+        <div class="chat-header-info">
+          <div class="chat-title" [innerHTML]="highlightSearchTerm(room.assignmentTitle || ('chat.assignment' | translate))"></div>
+          <div class="chat-badge" *ngIf="room.unreadCount && room.unreadCount > 0">
+            <span class="unread-badge">{{ room.unreadCount }}</span>
+          </div>
+        </div>
+
+        <div class="chat-participant">
+          <mat-icon>person</mat-icon>
+          <span [innerHTML]="highlightSearchTerm(room.otherUserLogin || ('chat.user' | translate))"></span>
+        </div>
+
+        <div class="chat-last-message" *ngIf="room.lastMessage">
+          <mat-icon>message</mat-icon>
+          <span [innerHTML]="highlightSearchTerm(room.lastMessage | slice:0:80)">{{ room.lastMessage | slice:0:80 }}{{ room.lastMessage.length > 80 ? '...' : '' }}</span>
+        </div>
+        <div class="chat-last-message" *ngIf="!room.lastMessage">
+          <mat-icon>chat_bubble_outline</mat-icon>
+          <span class="no-messages">{{ 'chat.no_messages' | translate }}</span>
+        </div>
+
+        <div class="chat-time" *ngIf="room.lastMessageAt">
+          <mat-icon>schedule</mat-icon>
+          <span>{{ formatDate(room.lastMessageAt) }}</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>

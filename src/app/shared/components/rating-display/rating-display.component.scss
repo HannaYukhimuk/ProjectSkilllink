@@ -1,0 +1,40 @@
+.rating-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &.small .stars mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &.large .stars mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .stars {
+    display: flex;
+    gap: 2px;
+
+    .star {
+      color: #ffc107;
+
+      &.empty {
+        color: #e0e0e0;
+      }
+    }
+  }
+
+  .rating-value {
+    font-weight: 600;
+    color: #333;
+  }
+
+  .review-count {
+    font-size: 12px;
+    color: #666;
+  }
+}

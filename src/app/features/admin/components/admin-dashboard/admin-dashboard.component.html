@@ -1,0 +1,50 @@
+<div class="admin-container">
+  <mat-sidenav-container>
+    <mat-sidenav #sidenav mode="side" opened class="admin-sidenav">
+      <mat-nav-list>
+        <a mat-list-item routerLink="/admin" routerLinkActive="active">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>{{ 'admin.dashboard' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/topics" routerLinkActive="active">
+          <mat-icon matListItemIcon>category</mat-icon>
+          <span matListItemTitle>{{ 'admin.topics' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/users" routerLinkActive="active">
+          <mat-icon matListItemIcon>people</mat-icon>
+          <span matListItemTitle>{{ 'admin.users' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/skills" routerLinkActive="active">
+          <mat-icon matListItemIcon>psychology</mat-icon>
+          <span matListItemTitle>{{ 'admin.skills' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/assignments" routerLinkActive="active">
+          <mat-icon matListItemIcon>work</mat-icon>
+          <span matListItemTitle>{{ 'admin.assignments' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/certificates" routerLinkActive="active">
+          <mat-icon matListItemIcon>verified</mat-icon>
+          <span matListItemTitle>{{ 'admin.certificates' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/app-reviews" routerLinkActive="active">
+          <mat-icon matListItemIcon>rate_review</mat-icon>
+          <span matListItemTitle>{{ 'admin.reviews' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/tickets" routerLinkActive="active">
+          <mat-icon matListItemIcon>support_agent</mat-icon>
+          <span matListItemTitle>{{ 'admin.user_tickets' | translate }}</span>
+        </a>
+        <a mat-list-item routerLink="/admin/statistics-access" routerLinkActive="active">
+          <mat-icon matListItemIcon>analytics</mat-icon>
+          <span matListItemTitle>{{ 'admin.statistics_access' | translate }}</span>
+        </a>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="admin-content">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

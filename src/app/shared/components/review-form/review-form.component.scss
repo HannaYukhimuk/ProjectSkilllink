@@ -1,0 +1,62 @@
+.review-form {
+  padding: 16px;
+}
+
+.rating-input {
+  margin-bottom: 20px;
+
+  .label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .stars {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    .star {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      color: #e0e0e0;
+      transition: color 0.2s;
+
+      &:hover, &.filled {
+        color: #ffc107;
+      }
+    }
+  }
+
+  .error-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #ffebee;
+    border-radius: 8px;
+    color: #f44336;
+    font-size: 13px;
+    margin-top: 8px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

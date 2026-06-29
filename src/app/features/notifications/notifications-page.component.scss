@@ -1,0 +1,163 @@
+.notifications-page {
+  max-width: 800px;
+  margin: 80px auto 40px;
+  padding: 20px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+mat-card-header {
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  mat-card-subtitle {
+    width: 100%;
+  }
+
+  button {
+    margin-left: auto;
+    margin-top: 8px;
+  }
+}
+
+.notification-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s;
+  cursor: pointer;
+
+  &.unread {
+    background-color: #e3f2fd;
+
+    &:hover {
+      background-color: #d4e9ff;
+    }
+  }
+
+  &:hover {
+    background-color: #f5f5f5;
+  }
+}
+
+.notification-icon {
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+
+    &.invitation { color: #4caf50; }
+    &.response { color: #2196f3; }
+    &.assignment_started { color: #ff9800; }
+    &.assignment_completed { color: #4caf50; }
+    &.review { color: #ffc107; }
+    &.system { color: #9c27b0; }
+  }
+}
+
+.notification-content {
+  flex: 1;
+
+  .notification-title {
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: #333;
+  }
+
+  .notification-message {
+    color: #666;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .notification-time {
+    font-size: 12px;
+    color: #999;
+  }
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+
+  button {
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      margin-left: 4px;
+    }
+  }
+}
+
+.loading-spinner {
+  text-align: center;
+  padding: 60px;
+
+  p {
+    margin-top: 16px;
+    color: #999;
+  }
+}
+
+.error-state {
+  text-align: center;
+  padding: 60px;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #f44336;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #666;
+    margin-bottom: 20px;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: #999;
+    margin-bottom: 8px;
+
+    &.hint {
+      font-size: 13px;
+      color: #bbb;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

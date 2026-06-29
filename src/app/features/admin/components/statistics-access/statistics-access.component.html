@@ -1,0 +1,218 @@
+<div class="statistics-access-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>analytics</mat-icon>
+        Управление доступом к статистике
+      </mat-card-title>
+      <mat-card-subtitle>
+        Предоставление и отзыв доступа заказчикам к просмотру их статистики
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <mat-tab-group (selectedTabChange)="onTabChange($event)">
+        <!-- Вкладка: С доступом -->
+        <mat-tab label="С доступом">
+          <div class="tab-content">
+            <div class="toolbar">
+              <div class="selection-info" *ngIf="selectedWithAccessIds.size > 0">
+                Выбрано: {{ selectedWithAccessIds.size }}
+                <button mat-stroked-button color="warn" (click)="revokeSelected()">
+                  <mat-icon>block</mat-icon>
+                  Отозвать доступ
+                </button>
+                <button mat-button (click)="clearSelection('with')">Очистить</button>
+              </div>
+              <button mat-stroked-button color="primary" (click)="refreshWithAccess()">
+                <mat-icon>refresh</mat-icon>
+                Обновить
+              </button>
+            </div>
+
+            <div class="table-container" *ngIf="!isLoadingWithAccess; else loading">
+              <table mat-table [dataSource]="withAccessDataSource" class="access-table">
+                <ng-container matColumnDef="select">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <mat-checkbox (change)="toggleSelectAllWithAccess($event.checked)"
+                                  [checked]="isAllWithAccessSelected"
+                                  [indeterminate]="isSomeWithAccessSelected">
+                    </mat-checkbox>
+                  </th>
+                  <td mat-cell *matCellDef="let user">
+                    <mat-checkbox (change)="toggleSelectWithAccess(user.id, $event.checked)"
+                                  [checked]="selectedWithAccessIds.has(user.id)">
+                    </mat-checkbox>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="user">
+                  <th mat-header-cell *matHeaderCellDef>Пользователь</th>
+                  <td mat-cell *matCellDef="let user">
+                    <div class="user-cell">
+                      <div class="user-avatar">
+                        {{ (user.profile?.fullName || user.login).charAt(0).toUpperCase() }}
+                      </div>
+                      <div class="user-info">
+                        <div class="user-name">{{ user.profile?.fullName || user.login }}</div>
+                        <div class="user-login">{{ user.login }}</div>
+                        <div class="user-email">{{ user.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="rating">
+                  <th mat-header-cell *matHeaderCellDef>Рейтинг</th>
+                  <td mat-cell *matCellDef="let user">
+                    <div class="rating">
+                      <mat-icon>star</mat-icon>
+                      <span>{{ user.rating | number:'1.1-1' }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="tasks">
+                  <th mat-header-cell *matHeaderCellDef>Заданий</th>
+                  <td mat-cell *matCellDef="let user">
+                    {{ user.completedTasksCount }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="registered">
+                  <th mat-header-cell *matHeaderCellDef>Дата регистрации</th>
+                  <td mat-cell *matCellDef="let user">
+                    {{ user.createdAt | date:'dd.MM.yyyy' }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef></th>
+                  <td mat-cell *matCellDef="let user">
+                    <button mat-icon-button color="warn"
+                            (click)="revokeSingle(user.id)"
+                            matTooltip="Отозвать доступ">
+                      <mat-icon>block</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsWithAccess"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsWithAccess;"></tr>
+              </table>
+
+              <div *ngIf="customersWithAccess.length === 0" class="empty-state">
+                <mat-icon>people_outline</mat-icon>
+                <p>Нет заказчиков с доступом к статистике</p>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Вкладка: Без доступа -->
+        <mat-tab label="Без доступа">
+          <div class="tab-content">
+            <div class="toolbar">
+              <div class="selection-info" *ngIf="selectedWithoutAccessIds.size > 0">
+                Выбрано: {{ selectedWithoutAccessIds.size }}
+                <button mat-stroked-button color="primary" (click)="grantSelected()">
+                  <mat-icon>add</mat-icon>
+                  Предоставить доступ
+                </button>
+                <button mat-button (click)="clearSelection('without')">Очистить</button>
+              </div>
+              <button mat-stroked-button color="primary" (click)="refreshWithoutAccess()">
+                <mat-icon>refresh</mat-icon>
+                Обновить
+              </button>
+            </div>
+
+            <div class="table-container" *ngIf="!isLoadingWithoutAccess; else loading">
+              <table mat-table [dataSource]="withoutAccessDataSource" class="access-table">
+                <ng-container matColumnDef="select">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <mat-checkbox (change)="toggleSelectAllWithoutAccess($event.checked)"
+                                  [checked]="isAllWithoutAccessSelected"
+                                  [indeterminate]="isSomeWithoutAccessSelected">
+                    </mat-checkbox>
+                  </th>
+                  <td mat-cell *matCellDef="let user">
+                    <mat-checkbox (change)="toggleSelectWithoutAccess(user.id, $event.checked)"
+                                  [checked]="selectedWithoutAccessIds.has(user.id)">
+                    </mat-checkbox>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="user">
+                  <th mat-header-cell *matHeaderCellDef>Пользователь</th>
+                  <td mat-cell *matCellDef="let user">
+                    <div class="user-cell">
+                      <div class="user-avatar">
+                        {{ (user.profile?.fullName || user.login).charAt(0).toUpperCase() }}
+                      </div>
+                      <div class="user-info">
+                        <div class="user-name">{{ user.profile?.fullName || user.login }}</div>
+                        <div class="user-login">{{ user.login }}</div>
+                        <div class="user-email">{{ user.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="rating">
+                  <th mat-header-cell *matHeaderCellDef>Рейтинг</th>
+                  <td mat-cell *matCellDef="let user">
+                    <div class="rating">
+                      <mat-icon>star</mat-icon>
+                      <span>{{ user.rating | number:'1.1-1' }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="tasks">
+                  <th mat-header-cell *matHeaderCellDef>Заданий</th>
+                  <td mat-cell *matCellDef="let user">
+                    {{ user.completedTasksCount }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="registered">
+                  <th mat-header-cell *matHeaderCellDef>Дата регистрации</th>
+                  <td mat-cell *matCellDef="let user">
+                    {{ user.createdAt | date:'dd.MM.yyyy' }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef></th>
+                  <td mat-cell *matCellDef="let user">
+                    <button mat-icon-button color="primary"
+                            (click)="grantSingle(user.id)"
+                            matTooltip="Предоставить доступ">
+                      <mat-icon>add_circle</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsWithoutAccess"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsWithoutAccess;"></tr>
+              </table>
+
+              <div *ngIf="customersWithoutAccess.length === 0" class="empty-state">
+                <mat-icon>check_circle</mat-icon>
+                <p>Все заказчики уже имеют доступ к статистике</p>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+
+      <ng-template #loading>
+        <div class="loading-spinner">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Загрузка...</p>
+        </div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,41 @@
+<h2 mat-dialog-title>{{ data.id ? 'Редактировать пользователя' : 'Создать пользователя' }}</h2>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Логин</mat-label>
+      <input matInput formControlName="login">
+      <mat-error *ngIf="form.get('login')?.hasError('required')">Логин обязателен</mat-error>
+      <mat-error *ngIf="form.get('login')?.hasError('minlength')">Минимум 3 символа</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email">
+      <mat-error *ngIf="form.get('email')?.hasError('required')">Email обязателен</mat-error>
+      <mat-error *ngIf="form.get('email')?.hasError('email')">Введите корректный email</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width" *ngIf="!data.id">
+      <mat-label>Пароль</mat-label>
+      <input matInput type="password" formControlName="password">
+      <mat-error *ngIf="form.get('password')?.hasError('required')">Пароль обязателен</mat-error>
+      <mat-error *ngIf="form.get('password')?.hasError('minlength')">Минимум 6 символов</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Роль</mat-label>
+      <mat-select formControlName="role">
+        <mat-option value="User">Исполнитель</mat-option>
+        <mat-option value="Customer">Заказчик</mat-option>
+        <mat-option value="Admin">Администратор</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Отмена</button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+      {{ data.id ? 'Сохранить' : 'Создать' }}
+    </button>
+  </mat-dialog-actions>
+</form>

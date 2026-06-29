@@ -1,0 +1,151 @@
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.row-fields {
+  display: flex;
+  gap: 16px;
+
+  .half-width {
+    flex: 1;
+  }
+}
+
+.info-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: #e3f2fd;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #1976d2;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.file-upload-area {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 30px 20px;
+  text-align: center;
+  cursor: pointer;
+  margin: 16px 0;
+  transition: all 0.3s;
+  background: #fafafa;
+
+  &:hover {
+    border-color: #667eea;
+    background: #f5f5f5;
+  }
+
+  &.drag-over {
+    border-color: #4caf50;
+    background: #e8f5e9;
+  }
+
+  .upload-placeholder {
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      color: #999;
+      margin-bottom: 12px;
+    }
+
+    p {
+      margin: 0 0 8px;
+      color: #666;
+    }
+
+    small {
+      color: #999;
+      font-size: 12px;
+    }
+  }
+
+  .upload-preview, .upload-success {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+
+    .file-info {
+      text-align: left;
+
+      strong {
+        display: block;
+        color: #333;
+      }
+
+      span {
+        font-size: 12px;
+        color: #666;
+      }
+    }
+  }
+
+  .upload-success {
+    mat-icon {
+      color: #4caf50;
+    }
+  }
+}
+
+.upload-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+
+  mat-progress-bar {
+    flex: 1;
+  }
+
+  span {
+    font-size: 12px;
+    color: #666;
+    min-width: 40px;
+  }
+}
+
+.upload-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #ffebee;
+  border-radius: 8px;
+  margin: 8px 0 16px;
+  color: #c62828;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  span {
+    flex: 1;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 768px) {
+  .row-fields {
+    flex-direction: column;
+    gap: 0;
+  }
+}

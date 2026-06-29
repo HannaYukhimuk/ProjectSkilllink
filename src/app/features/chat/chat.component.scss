@@ -1,0 +1,49 @@
+.chat-layout {
+  display: flex;
+  height: calc(100vh - 64px);
+  margin-top: 64px;
+  position: relative;
+}
+
+.chat-sidebar {
+  width: 380px;
+  border-right: 1px solid #e0e0e0;
+  background: white;
+  transition: transform 0.3s ease;
+  z-index: 10;
+}
+
+.chat-content {
+  flex: 1;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+/* Мобильные стили */
+@media (max-width: 768px) {
+  .chat-sidebar {
+    position: fixed;
+    left: 0;
+    top: 64px;
+    height: calc(100vh - 64px);
+    transform: translateX(-100%);
+    box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+
+    &.mobile-open {
+      transform: translateX(0);
+    }
+  }
+
+  .mobile-menu-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 20;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-menu-btn {
+    display: none;
+  }
+}

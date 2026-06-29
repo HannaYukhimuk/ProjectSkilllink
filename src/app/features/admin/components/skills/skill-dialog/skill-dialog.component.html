@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>{{ data.id ? 'Редактировать навык' : 'Создать навык' }}</h2>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Название навыка</mat-label>
+      <input matInput formControlName="name" placeholder="Например: JavaScript">
+      <mat-error *ngIf="form.get('name')?.hasError('required')">
+        Название обязательно
+      </mat-error>
+      <mat-error *ngIf="form.get('name')?.hasError('maxlength')">
+        Максимум 100 символов
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Категория</mat-label>
+      <input matInput formControlName="category" placeholder="Например: Программирование" list="categories">
+      <datalist id="categories">
+        <option *ngFor="let cat of categories" [value]="cat"></option>
+      </datalist>
+      <mat-error *ngIf="form.get('category')?.hasError('required')">
+        Категория обязательна
+      </mat-error>
+      <mat-error *ngIf="form.get('category')?.hasError('maxlength')">
+        Максимум 50 символов
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Иконка</mat-label>
+      <input matInput formControlName="icon" placeholder="Название иконки Material">
+      <mat-hint>Например: code, design_services, psychology, analytics</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Описание</mat-label>
+      <textarea matInput formControlName="description" rows="3"
+                placeholder="Опишите навык (необязательно)"></textarea>
+      <mat-hint align="end">{{ form.get('description')?.value?.length || 0 }}/500</mat-hint>
+      <mat-error *ngIf="form.get('description')?.hasError('maxlength')">
+        Максимум 500 символов
+      </mat-error>
+    </mat-form-field>
+
+    <mat-slide-toggle *ngIf="data.id" formControlName="isActive" color="primary" class="toggle-field">
+      Активен
+    </mat-slide-toggle>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="onCancel()">Отмена</button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || isLoading">
+      <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+      <span *ngIf="!isLoading">{{ data.id ? 'Сохранить' : 'Создать' }}</span>
+    </button>
+  </mat-dialog-actions>
+</form>

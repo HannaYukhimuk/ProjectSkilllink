@@ -1,0 +1,56 @@
+.faq-container {
+  max-width: 900px;
+  margin: 80px auto 40px;
+  padding: 20px;
+}
+
+.faq-header {
+  margin-bottom: 32px;
+}
+
+.faq-header h1 {
+  font-size: 36px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.faq-header p {
+  color: #666;
+}
+
+mat-card {
+  padding: 16px;
+}
+
+mat-expansion-panel {
+  margin-bottom: 8px;
+}
+
+mat-expansion-panel-header mat-icon {
+  margin-right: 12px;
+  color: #2AB88F;
+}
+
+mat-panel-title {
+  align-items: center;
+  gap: 8px;
+}
+
+a {
+  color: #2AB88F;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .faq-container {
+    margin-top: 70px;
+  }
+
+  .faq-header h1 {
+    font-size: 28px;
+  }
+}

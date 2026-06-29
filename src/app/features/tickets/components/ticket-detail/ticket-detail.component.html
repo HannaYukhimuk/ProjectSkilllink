@@ -1,0 +1,188 @@
+<div class="ticket-detail-container" *ngIf="!isLoading; else loading">
+  <button mat-icon-button class="back-btn" [routerLink]="isAdmin ? '/admin/tickets' : '/my-tickets'">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+
+  <mat-card>
+    <mat-card-header>
+      <div class="ticket-header">
+        <div class="ticket-icon" [class]="ticket?.type">
+          <mat-icon>{{ getTypeIcon(ticket?.type) }}</mat-icon>
+        </div>
+        <div class="ticket-title">
+          <h1>{{ ticket?.title }}</h1>
+          <div class="ticket-meta">
+            <mat-chip [color]="getPriorityColor(ticket?.priority)" size="small">
+              <mat-icon>{{ getPriorityIcon(ticket?.priority) }}</mat-icon>
+              {{ getPriorityText(ticket?.priority) }}
+            </mat-chip>
+            <mat-chip [color]="getStatusColor(ticket?.status)" size="small">
+              <mat-icon>{{ getStatusIcon(ticket?.status) }}</mat-icon>
+              {{ getStatusText(ticket?.status) }}
+            </mat-chip>
+            <span class="date">{{ 'ticket.created_on' | translate }} {{ ticket?.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Информация о пользователе -->
+      <div class="user-info">
+        <mat-icon>account_circle</mat-icon>
+        <div>
+          <strong>{{ 'ticket.user' | translate }}:</strong> {{ ticket?.userLogin }}
+        </div>
+      </div>
+
+      <!-- Сообщение -->
+      <div class="message-section">
+        <h3>{{ 'ticket.message' | translate }}</h3>
+        <div class="message-content">
+          {{ ticket?.message }}
+        </div>
+      </div>
+
+      <!-- Админ-панель (только для админов) -->
+      <div class="admin-panel" *ngIf="isAdmin && ticket?.status !== 'Resolved' && ticket?.status !== 'Closed'">
+        <mat-divider></mat-divider>
+        <h3>{{ 'ticket.admin_panel' | translate }}</h3>
+
+        <!-- Кнопка "Взять в работу" -->
+        <div *ngIf="!ticket?.assignedToAdminId" class="admin-action">
+          <button mat-raised-button color="primary" (click)="assignToMe()" [disabled]="isProcessing">
+            <mat-icon>assignment_ind</mat-icon>
+            {{ 'ticket.assign_to_me' | translate }}
+          </button>
+        </div>
+
+        <!-- Информация о назначенном админе -->
+        <div *ngIf="ticket?.assignedToAdminId" class="assigned-info">
+          <mat-icon>person</mat-icon>
+          <span>{{ 'ticket.in_work_by' | translate }}: {{ ticket?.assignedToAdminLogin }}</span>
+        </div>
+
+        <!-- Ответ администратора -->
+        <div class="admin-response" *ngIf="ticket?.status !== 'Resolved'">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'ticket.response_to_user' | translate }}</mat-label>
+            <textarea matInput formControlName="adminResponse" rows="4"
+                      [placeholder]="'ticket.response_placeholder' | translate"></textarea>
+          </mat-form-field>
+          <button mat-raised-button color="primary" (click)="sendResponse()" [disabled]="!adminResponseForm.valid || isProcessing">
+            <mat-icon>send</mat-icon>
+            {{ 'ticket.send_response' | translate }}
+          </button>
+        </div>
+
+        <!-- Кнопки для решения/закрытия -->
+        <div class="resolution-actions" *ngIf="ticket?.status !== 'Resolved'">
+          <button mat-raised-button color="accent" (click)="resolveTicket()" [disabled]="isProcessing">
+            <mat-icon>check_circle</mat-icon>
+            {{ 'ticket.resolve' | translate }}
+          </button>
+          <button mat-raised-button color="warn" (click)="closeTicket()" [disabled]="isProcessing">
+            <mat-icon>lock</mat-icon>
+            {{ 'ticket.close' | translate }}
+          </button>
+        </div>
+
+        <!-- Создание чата -->
+        <div class="chat-actions" *ngIf="!ticket?.isChatCreated && ticket?.status !== 'Resolved'">
+          <mat-divider></mat-divider>
+          <h4>{{ 'ticket.create_chat' | translate }}</h4>
+          <button mat-stroked-button color="primary" (click)="createChat()" [disabled]="isProcessing">
+            <mat-icon>chat</mat-icon>
+            {{ 'ticket.create_separate_chat' | translate }}
+          </button>
+        </div>
+
+        <!-- Добавление участников -->
+        <div class="participants-actions" *ngIf="ticket?.isChatCreated">
+          <mat-divider></mat-divider>
+          <h4>{{ 'ticket.chat_participants' | translate }}</h4>
+          <div class="participants-list">
+            <mat-chip *ngFor="let participant of ticket?.participants" [color]="participant.userId === ticket?.userId ? 'primary' : 'accent'" size="small">
+              {{ participant.userLogin }}
+            </mat-chip>
+          </div>
+          <div class="add-participant">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>{{ 'ticket.add_participant' | translate }}</mat-label>
+              <mat-select [(value)]="selectedUserId">
+                <mat-option *ngFor="let user of availableUsers" [value]="user.id">
+                  {{ user.login }} ({{ user.role }})
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button mat-raised-button color="primary" (click)="addParticipant()" [disabled]="!selectedUserId">
+              <mat-icon>person_add</mat-icon>
+              {{ 'ticket.add' | translate }}
+            </button>
+          </div>
+          <button mat-raised-button color="accent" [routerLink]="['/chat', ticket?.chatRoomId]" *ngIf="ticket?.chatRoomId">
+            <mat-icon>chat</mat-icon>
+            {{ 'ticket.go_to_chat' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Ответ администратора (для пользователя) -->
+      <div class="admin-response-section" *ngIf="ticket?.adminResponse && !isAdmin">
+        <mat-divider></mat-divider>
+        <h3>{{ 'ticket.admin_response' | translate }}</h3>
+        <div class="admin-response-content">
+          <div class="response-header">
+            <mat-icon>support_agent</mat-icon>
+            <span>{{ 'ticket.administrator' | translate }}: {{ ticket?.assignedToAdminLogin || 'Admin' }}</span>
+            <span class="response-date">{{ ticket?.resolvedAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          </div>
+          <div class="response-message">
+            {{ ticket?.adminResponse }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Комментарии -->
+      <div class="comments-section" *ngIf="ticket?.comments?.length">
+        <mat-divider></mat-divider>
+        <h3>{{ 'ticket.comments_history' | translate }}</h3>
+        <div *ngFor="let comment of ticket?.comments" class="comment-item" [class.admin-comment]="comment.isAdminResponse">
+          <div class="comment-header">
+            <mat-icon>{{ comment.isAdminResponse ? 'support_agent' : 'account_circle' }}</mat-icon>
+            <span class="comment-author">{{ comment.userLogin }}</span>
+            <span class="comment-date">{{ comment.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          </div>
+          <div class="comment-message">{{ comment.message }}</div>
+        </div>
+      </div>
+
+      <!-- Добавить комментарий -->
+      <div class="add-comment-section" *ngIf="ticket?.status !== 'Resolved' && ticket?.status !== 'Closed'">
+        <mat-divider></mat-divider>
+        <h3>{{ 'ticket.add_comment' | translate }}</h3>
+        <form [formGroup]="commentForm" (ngSubmit)="addComment()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'ticket.your_comment' | translate }}</mat-label>
+            <textarea matInput formControlName="message" rows="3"
+                      [placeholder]="'ticket.comment_placeholder' | translate"></textarea>
+            <mat-error *ngIf="commentForm.get('message')?.hasError('required')">
+              {{ 'ticket.comment_required' | translate }}
+            </mat-error>
+          </mat-form-field>
+          <button mat-raised-button color="primary" type="submit" [disabled]="commentForm.invalid || isProcessing">
+            <mat-icon>send</mat-icon>
+            {{ 'ticket.send' | translate }}
+          </button>
+        </form>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<ng-template #loading>
+  <div class="loading-spinner">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>{{ 'common.loading' | translate }}</p>
+  </div>
+</ng-template>

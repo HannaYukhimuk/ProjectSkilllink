@@ -1,0 +1,86 @@
+<div class="admin-home">
+  <h1>{{ 'admin.welcome' | translate }}!</h1>
+  <p class="subtitle">{{ 'admin.subtitle' | translate }}</p>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Загрузка данных...</p>
+  </div>
+
+  <mat-grid-list *ngIf="!isLoading" cols="4" rowHeight="200px" gutterSize="20" class="stats-grid">
+    <mat-grid-tile *ngFor="let stat of stats">
+      <mat-card class="stat-card" [routerLink]="stat.link">
+        <mat-icon class="stat-icon" [style.color]="stat.color">{{ stat.icon }}</mat-icon>
+        <div class="stat-info">
+          <h3>{{ stat.value }}</h3>
+          <p>{{ stat.label | translate }}</p>
+        </div>
+      </mat-card>
+    </mat-grid-tile>
+  </mat-grid-list>
+
+  <div *ngIf="!isLoading" class="stats-mobile">
+    <mat-card class="stat-card-mobile" *ngFor="let stat of stats" [routerLink]="stat.link">
+      <div class="stat-card-mobile-content">
+        <mat-icon class="stat-icon" [style.color]="stat.color">{{ stat.icon }}</mat-icon>
+        <div class="stat-info">
+          <h3>{{ stat.value }}</h3>
+          <p>{{ stat.label | translate }}</p>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <div class="quick-actions">
+    <h2>{{ 'admin.quick_actions' | translate }}</h2>
+    <div class="actions-grid">
+      <mat-card class="action-card" routerLink="/admin/topics">
+        <mat-icon>category</mat-icon>
+        <h3>{{ 'admin.topics' | translate }}</h3>
+        <p>{{ 'admin.topics_desc' | translate }}</p>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/admin/users">
+        <mat-icon>people</mat-icon>
+        <h3>{{ 'admin.users' | translate }}</h3>
+        <p>{{ 'admin.users_desc' | translate }}</p>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/admin/skills">
+        <mat-icon>psychology</mat-icon>
+        <h3>{{ 'admin.skills' | translate }}</h3>
+        <p>{{ 'admin.skills_desc' | translate }}</p>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/admin/assignments">
+        <mat-icon>work</mat-icon>
+        <h3>{{ 'admin.assignments' | translate }}</h3>
+        <p>{{ 'admin.assignments_desc' | translate }}</p>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/admin/certificates">
+        <mat-icon>verified</mat-icon>
+        <h3>Сертификаты</h3>
+        <p>Проверка и одобрение сертификатов пользователей</p>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/admin/app-reviews">
+        <mat-icon>rate_review</mat-icon>
+        <h3>Отзывы о платформе</h3>
+        <p>Модерация отзывов пользователей</p>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/admin/tickets">
+        <mat-icon>support_agent</mat-icon>
+        <h3>Обращения пользователей</h3>
+        <p>Ответы на вопросы пользователей</p>
+      </mat-card>
+
+      <mat-card class="action-card" routerLink="/admin/statistics-access">
+        <mat-icon>analytics</mat-icon>
+        <h3>Доступ к статистике</h3>
+        <p>Управление доступом заказчиков к статистике</p>
+      </mat-card>
+    </div>
+  </div>
+</div>

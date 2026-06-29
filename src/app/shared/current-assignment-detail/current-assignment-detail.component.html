@@ -1,0 +1,19 @@
+<div class="detail-container">
+  <div class="loading" *ngIf="isLoading">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <mat-card *ngIf="!isLoading" class="detail-card">
+    <mat-card-header>
+      <mat-card-title>Детали текущего задания</mat-card-title>
+      <mat-card-subtitle>Страница в разработке</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>ID задания: {{ assignmentId }}</p>
+      <p>Полная функциональность будет добавлена позже</p>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button (click)="goBack()">Назад</button>
+    </mat-card-actions>
+  </mat-card>
+</div>

@@ -1,0 +1,162 @@
+<div class="users-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>people</mat-icon>
+        Управление пользователями
+      </mat-card-title>
+      <mat-card-subtitle>
+        Просмотр, создание, редактирование и управление пользователями платформы
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Статистика -->
+      <div class="stats-cards">
+        <div class="stat-card">
+          <div class="stat-value">{{ statistics.total }}</div>
+          <div class="stat-label">Всего пользователей</div>
+        </div>
+        <div class="stat-card active">
+          <div class="stat-value">{{ statistics.active }}</div>
+          <div class="stat-label">Активных</div>
+        </div>
+        <div class="stat-card blocked">
+          <div class="stat-value">{{ statistics.blocked }}</div>
+          <div class="stat-label">Заблокированных</div>
+        </div>
+        <div class="stat-card admins">
+          <div class="stat-value">{{ statistics.admins }}</div>
+          <div class="stat-label">Администраторов</div>
+        </div>
+      </div>
+
+      <!-- Кнопка обновления статистики -->
+      <div class="refresh-stats">
+        <button mat-stroked-button color="primary" (click)="refreshStatistics()" [disabled]="isLoadingStats">
+          <mat-icon>refresh</mat-icon>
+          Обновить статистику
+        </button>
+      </div>
+
+      <!-- Фильтры -->
+      <div class="filters">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Поиск</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="По логину или email">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="role-filter">
+          <mat-label>Роль</mat-label>
+          <mat-select (selectionChange)="filterByRole($event.value)">
+            <mat-option value="">Все</mat-option>
+            <mat-option value="User">Исполнители</mat-option>
+            <mat-option value="Customer">Заказчики</mat-option>
+            <mat-option value="Admin">Администраторы</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="status-filter">
+          <mat-label>Статус</mat-label>
+          <mat-select (selectionChange)="filterByStatus($event.value)">
+            <mat-option value="">Все</mat-option>
+            <mat-option value="true">Активные</mat-option>
+            <mat-option value="false">Заблокированные</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="createUser()">
+          <mat-icon>add</mat-icon> Создать пользователя
+        </button>
+      </div>
+
+      <!-- Таблица -->
+      <div class="table-container" *ngIf="!isLoading; else loading">
+        <table mat-table [dataSource]="dataSource" matSort class="users-table">
+          <ng-container matColumnDef="login">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Логин</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="user-cell">
+                <mat-icon>account_circle</mat-icon>
+                <div class="user-login">{{ user.login }}</div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+            <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Роль</th>
+            <td mat-cell *matCellDef="let user">
+              <mat-chip [color]="getRoleColor(user.role)" selected>{{ getRoleName(user.role) }}</mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Статус</th>
+            <td mat-cell *matCellDef="let user">
+              <mat-chip [color]="user.isActive ? 'primary' : 'warn'" selected>
+                {{ user.isActive ? 'Активен' : 'Заблокирован' }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="tasks">
+            <th mat-header-cell *matHeaderCellDef>Заданий</th>
+            <td mat-cell *matCellDef="let user">{{ user.profile?.completedTasksCount || 0 }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="rating">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Рейтинг</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="rating"><mat-icon>star</mat-icon>{{ user.profile?.rating || 0 }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Дата регистрации</th>
+            <td mat-cell *matCellDef="let user">{{ user.createdAt | date:'dd.MM.yyyy' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="lastLogin">
+            <th mat-header-cell *matHeaderCellDef>Последний вход</th>
+            <td mat-cell *matCellDef="let user">{{ getLastLoginDate(user.lastLoginAt) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Действия</th>
+            <td mat-cell *matCellDef="let user">
+              <button mat-icon-button color="primary" (click)="editUser(user)" matTooltip="Редактировать">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button [color]="user.isActive ? 'warn' : 'primary'"
+                      (click)="toggleBlockUser(user)"
+                      [matTooltip]="user.isActive ? 'Заблокировать' : 'Разблокировать'">
+                <mat-icon>{{ user.isActive ? 'block' : 'check_circle' }}</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteUser(user)" matTooltip="Удалить" *ngIf="user.role !== 'Admin'">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons
+                       [pageSize]="pageSize" [length]="totalUsers"
+                       (page)="onPageChange($event)">
+        </mat-paginator>
+      </div>
+
+      <ng-template #loading>
+        <div class="loading-spinner"><mat-spinner diameter="40"></mat-spinner><p>Загрузка пользователей...</p></div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+</div>

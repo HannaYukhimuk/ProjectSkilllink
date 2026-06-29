@@ -1,0 +1,95 @@
+.about-container {
+  max-width: 1200px;
+  margin: 80px auto 40px;
+  padding: 20px;
+}
+
+.about-hero {
+  text-align: center;
+  margin-bottom: 48px;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #D48AAA20 0%, #2AB88F20 100%);
+  border-radius: 24px;
+}
+
+.about-hero h1 {
+  font-size: 48px;
+  margin-bottom: 16px;
+  color: #333;
+}
+
+.about-hero p {
+  font-size: 18px;
+  color: #666;
+}
+
+.about-content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+.features-grid mat-card {
+  text-align: center;
+  padding: 24px;
+  transition: transform 0.3s;
+}
+
+.features-grid mat-card:hover {
+  transform: translateY(-4px);
+}
+
+.features-grid mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #2AB88F;
+  margin-bottom: 16px;
+}
+
+.features-grid h3 {
+  margin-bottom: 12px;
+  color: #333;
+}
+
+.features-grid p {
+  color: #666;
+}
+
+.contact-card {
+  text-align: center;
+  padding: 24px;
+}
+
+.contact-card h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.contact-card a {
+  color: #2AB88F;
+  text-decoration: none;
+}
+
+.contact-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .about-container {
+    margin-top: 70px;
+  }
+
+  .about-hero h1 {
+    font-size: 32px;
+  }
+}

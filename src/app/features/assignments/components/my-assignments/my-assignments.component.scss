@@ -1,0 +1,9 @@
+.my-assignments-container { max-width: 1200px; margin: 80px auto 40px; padding: 20px; }
+mat-card-header { margin-bottom: 24px; }
+mat-card-header mat-icon { margin-right: 8px; }
+.table-container { margin-top: 20px; overflow-x: auto; }
+.assignments-table { width: 100%; }
+.assignment-link { text-decoration: none; color: #1976d2; font-weight: 500; }
+.assignment-link:hover { text-decoration: underline; }
+.loading-spinner { text-align: center; padding: 60px 20px; }
+.loading-spinner p { margin-top: 16px; color: #999; }

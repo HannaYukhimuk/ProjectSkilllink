@@ -1,0 +1,96 @@
+<div class="create-ticket-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>help_outline</mat-icon>
+        {{ 'tickets.create_title' | translate }}
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ 'tickets.create_subtitle' | translate }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'tickets.type' | translate }}</mat-label>
+          <mat-select formControlName="type">
+            <mat-option value="Complaint">
+              <mat-icon>report_problem</mat-icon>
+              {{ 'tickets.type_complaint' | translate }}
+            </mat-option>
+            <mat-option value="Question">
+              <mat-icon>help</mat-icon>
+              {{ 'tickets.type_question' | translate }}
+            </mat-option>
+            <mat-option value="Suggestion">
+              <mat-icon>lightbulb</mat-icon>
+              {{ 'tickets.type_suggestion' | translate }}
+            </mat-option>
+            <mat-option value="Technical">
+              <mat-icon>bug_report</mat-icon>
+              {{ 'tickets.type_technical' | translate }}
+            </mat-option>
+            <mat-option value="Other">
+              <mat-icon>more_horiz</mat-icon>
+              {{ 'tickets.type_other' | translate }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'tickets.priority' | translate }}</mat-label>
+          <mat-select formControlName="priority">
+            <mat-option value="Low">
+              <mat-icon>low_priority</mat-icon>
+              {{ 'tickets.priority_low' | translate }}
+            </mat-option>
+            <mat-option value="Medium">
+              <mat-icon>priority_high</mat-icon>
+              {{ 'tickets.priority_medium' | translate }}
+            </mat-option>
+            <mat-option value="High">
+              <mat-icon>warning</mat-icon>
+              {{ 'tickets.priority_high' | translate }}
+            </mat-option>
+            <mat-option value="Urgent">
+              <mat-icon>error</mat-icon>
+              {{ 'tickets.priority_urgent' | translate }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'tickets.title_label' | translate }}</mat-label>
+          <input matInput formControlName="title" [placeholder]="'tickets.title_placeholder' | translate">
+          <mat-error *ngIf="ticketForm.get('title')?.hasError('required')">
+            {{ 'tickets.title_required' | translate }}
+          </mat-error>
+          <mat-error *ngIf="ticketForm.get('title')?.hasError('minlength')">
+            {{ 'tickets.title_minlength' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'tickets.message_label' | translate }}</mat-label>
+          <textarea matInput formControlName="message" rows="6"
+                    [placeholder]="'tickets.message_placeholder' | translate"></textarea>
+          <mat-error *ngIf="ticketForm.get('message')?.hasError('required')">
+            {{ 'tickets.message_required' | translate }}
+          </mat-error>
+          <mat-error *ngIf="ticketForm.get('message')?.hasError('minlength')">
+            {{ 'tickets.message_minlength' | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/dashboard">{{ 'common.cancel' | translate }}</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="ticketForm.invalid || isSubmitting">
+            <mat-spinner diameter="20" *ngIf="isSubmitting"></mat-spinner>
+            <span *ngIf="!isSubmitting">{{ 'tickets.submit' | translate }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

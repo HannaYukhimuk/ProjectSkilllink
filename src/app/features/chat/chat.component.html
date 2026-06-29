@@ -1,0 +1,16 @@
+<div class="chat-layout">
+  <div class="chat-sidebar" [class.mobile-open]="isMobileMenuOpen">
+    <app-chat-list (chatSelected)="onChatSelected()"></app-chat-list>
+  </div>
+  <div class="chat-content">
+    <router-outlet></router-outlet>
+  </div>
+
+  <!-- Кнопка для мобильного меню -->
+  <button class="mobile-menu-btn"
+          *ngIf="isMobile"
+          (click)="toggleMobileMenu()"
+          mat-fab color="primary">
+    <mat-icon>chat</mat-icon>
+  </button>
+</div>

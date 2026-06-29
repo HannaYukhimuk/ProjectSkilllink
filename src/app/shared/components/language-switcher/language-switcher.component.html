@@ -1,0 +1,13 @@
+<button mat-icon-button [matMenuTriggerFor]="languageMenu" class="language-btn" [attr.aria-label]="'language.switch' | translate">
+  <mat-icon>language</mat-icon>
+</button>
+<mat-menu #languageMenu="matMenu">
+  <button mat-menu-item (click)="setLanguage('ru')" [class.active]="currentLanguage === 'ru'">
+    <mat-icon [color]="currentLanguage === 'ru' ? 'primary' : ''">check</mat-icon>
+    <span>{{ 'language.ru' | translate }}</span>
+  </button>
+  <button mat-menu-item (click)="setLanguage('en')" [class.active]="currentLanguage === 'en'">
+    <mat-icon [color]="currentLanguage === 'en' ? 'primary' : ''">check</mat-icon>
+    <span>{{ 'language.en' | translate }}</span>
+  </button>
+</mat-menu>
